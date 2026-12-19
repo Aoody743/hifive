@@ -2,7 +2,7 @@
 
 面向 HFI 学生的学习助手。学生可以选择课程、查看参考资料、发起课程对话、分享笔记与练习。项目还提供模型接入、API 网关和管理控制台。
 
-[课程库](https://github.com/Aoody743/hifive-courses) · [添加课程](https://github.com/Aoody743/hifive-courses/blob/main/CONTRIBUTING.md) · [产品与技术文档](./docs) · [部署](./deploy/README.md)
+[课程库](https://github.com/Aoody743/hifive-courses) · [添加课程](https://github.com/Aoody743/hifive-courses/blob/main/CONTRIBUTING.md) · [产品与技术文档](./docs) · [部署](./deploy/README.md) · [English](./README.en.md)
 
 ## 修改课程
 
