@@ -1,4 +1,4 @@
-import { courses, grades, type Course, type Grade } from '@hfi/shared';
+import { courses, grades, migrateCourseId, type Course, type Grade } from '@hfi/shared';
 
 export type CoursePlan = {
   grade: Grade | '';
@@ -21,7 +21,7 @@ export function normalizePlan(value?: (Partial<CoursePlan> & { electives?: strin
   // for confirmation, never turn the old grade filter into an enrolment.
   const legacy = !Array.isArray(value?.courseIds);
   const ids = legacy ? value?.electives : value?.courseIds;
-  const selected = new Set(Array.isArray(ids) ? ids : []);
+  const selected = new Set(Array.isArray(ids) ? ids.filter(id => typeof id === 'string').map(id => migrateCourseId(id, grade === 'Y10' ? program : '')) : []);
   const courseIds = courses.filter(c => selected.has(c.id)
     && (!legacy || c.group === 'ap' || c.group === 'languages')
     && (!grade || (grade === 'Y10' && !program ? c.grades.includes(grade) : offered(c, { grade, program })))).map(c => c.id);

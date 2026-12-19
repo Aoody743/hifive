@@ -162,7 +162,7 @@ export function PlaygroundPage({ active, diagnostics, ref, onSession, history }:
 }) {
   const { user } = useAuthStore();
   const english = useLanguage() === 'en';
-  const { bubbles, customPrompt, advanced, modelControl, hintsFirst } = usePreferences();
+  const { grade, program, bubbles, customPrompt, advanced, modelControl, hintsFirst } = usePreferences();
   const [chatModel, setChatModel] = useState('');
   const qc = useQueryClient();
   const [error, setError] = useState('');
@@ -183,7 +183,7 @@ export function PlaygroundPage({ active, diagnostics, ref, onSession, history }:
   const abortRef = useRef<AbortController | null>(null);
   const [sessionId, setSessionId] = useState(newSessionId);
   const student = diagnostics ? undefined : user?.id;
-  const [courseId, setCourseId] = useState(() => lastCourse(student));
+  const [courseId, setCourseId] = useState(() => lastCourse(student, grade === 'Y10' ? program : ''));
   const [selectionFailed, setSelectionFailed] = useState(false);
   const [attachment, setAttachment] = useState<TextAttachment>();
   const picker = useRef<HTMLInputElement>(null);

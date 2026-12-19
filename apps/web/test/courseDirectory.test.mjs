@@ -13,14 +13,13 @@ test('the directory groups year editions without merging AP classes or losing co
   }
   assert.deepEqual(entries.flatMap(c => c.variants.map(v => v.id)).sort(), courses.map(c => c.id).sort());
   for (const [name, ids] of [
-    ['数学', ['math-1', 'math-2']],
-    ['化学', ['chemistry-1', 'chemistry-2']],
+    ['数学', ['y9-math']],
+    ['化学', ['y9-chemistry']],
     ['中国文学', grades.map(grade => `${grade.toLowerCase()}-chinese-literature`)],
   ]) {
     assert.ok(school.some(c => c.zh === name && ids.every(id => c.variants.some(v => v.id === id))), name);
   }
-  assert.equal(ap.find(c => c.id === 'ap-chemistry').zh, '化学');
-  assert.equal(ap.find(c => c.id === 'ap-chemistry').en, 'Chemistry');
+  for (const teacher of ['Ken', 'CJ']) assert.equal(ap.find(c => c.id === 'ap-chemistry-' + teacher.toLowerCase()).en, 'Chemistry(' + teacher + ')');
   for (const subject of new Set(entries.map(c => c.subject))) {
     assert.equal(entries.filter(c => c.subject === subject).length, counts[subject]);
   }
@@ -34,7 +33,7 @@ test('selecting a grade leaves only direct entries for eligible courses', () => 
     assert.deepEqual(entries.map(c => c.variants[0].id).sort(), eligible.map(c => c.id).sort(), year);
     assert.ok(entries.every(c => c.variants.length === 1 && c.variants[0].grades.includes(year)));
     assert.equal(ap.some(c => c.id === 'ap-seminar'), year === 'Y10' || year === 'Y11');
-    for (const id of ['critical-perspectives', 'ecc']) {
+    for (const id of ['cp', 'ecc']) {
       assert.equal(school.some(c => c.variants.some(v => v.id === id)), year === 'Y10');
     }
   }
@@ -68,9 +67,9 @@ test('search and star filters only expose the matching editions', () => {
   }
   const search = courseDirectory(courses.filter(c => matchesCourse(c, 'Y10 数学')));
   const results = search.school.flatMap(c => c.variants.map(v => v.id));
-  assert.ok(results.includes('math-2'));
-  assert.ok(!results.includes('math-1'));
-  const stars = new Set(['physics-1', 'y10-general-english', 'y11-general-english', 'ap-physics-2']);
+  assert.ok(results.includes('y10-math-4y'));
+  assert.ok(!results.includes('y9-math'));
+  const stars = new Set(['y9-physics', 'y10-general-english', 'y11-general-english', 'ap-physics-2']);
   const { school, ap, counts } = courseDirectory(courses.filter(c => stars.has(c.id)));
   assert.deepEqual(counts, { science: 2, english: 1 });
   assert.deepEqual(school.find(c => c.zh === 'General English').variants.map(c => c.grades[0]), ['Y10', 'Y11']);
@@ -83,7 +82,7 @@ test('English-only course titles match in both locales and keep their course IDs
     ['English 11', ['y11-english-11']],
     ['English 12', ['y12-english-12']],
     ['ECC', ['ecc']],
-    ['CP(Pre-AP English)', ['critical-perspectives']],
+    ['CP', ['cp']],
     ['General English', ['y9-general-english', 'y10-general-english', 'y11-general-english']],
   ]) {
     const results = courses.filter(c => ids.includes(c.id) && matchesCourse(c, name));
@@ -92,5 +91,5 @@ test('English-only course titles match in both locales and keep their course IDs
     const { school } = courseDirectory(results);
     assert.deepEqual(school.map(c => [c.zh, c.en]), [[name, name]]);
   }
-  assert.equal(matchesCourse(courses.find(c => c.id === 'critical-perspectives'), 'EAP'), false);
+  assert.equal(matchesCourse(courses.find(c => c.id === 'cp'), 'EAP'), false);
 });

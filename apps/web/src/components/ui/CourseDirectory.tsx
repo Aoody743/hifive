@@ -17,7 +17,7 @@ export function CourseIcon({ id }: { id: string }) {
   </span>;
 }
 
-const featured = ['physics-2', 'ap-microeconomics', 'ap-computer-science-a', 'ap-calculus-bc', 'y9-english-literature', 'ap-world-history', 'ap-chemistry', 'y11-chinese-literature'];
+const featured = ['y10-physics-4y', 'ap-microeconomics', 'ap-computer-science-a', 'ap-calculus-bc', 'y9-english-literature', 'ap-world-history', 'ap-chemistry-ken', 'ap-chemistry-cj', 'y11-chinese-literature'];
 const ranked = [...courses].sort((a, b) => {
   const rank = (id: string) => featured.includes(id) ? featured.indexOf(id) : featured.length;
   return rank(a.id) - rank(b.id);

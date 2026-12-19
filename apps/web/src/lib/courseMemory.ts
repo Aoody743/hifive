@@ -1,9 +1,9 @@
-import { courses } from '@hfi/shared';
+import { courses, migrateCourseId } from '@hfi/shared';
 
 const courseIds = new Set(courses.map(course => course.id));
 
-export function knownCourse(id?: string | null) {
-  if (id === 'ap-physics-2-plus') return 'ap-physics-2';
+export function knownCourse(id?: string | null, program?: 3 | 4 | '') {
+  if (id) id = migrateCourseId(id, program);
   return id && courseIds.has(id) ? id : '';
 }
 
@@ -11,9 +11,9 @@ function selectionKey(user: string) {
   return `hfi-study:v1:${encodeURIComponent(user)}:selected`;
 }
 
-export function lastCourse(user?: string) {
+export function lastCourse(user?: string, program?: 3 | 4 | '') {
   try {
-    return user ? knownCourse(localStorage.getItem(selectionKey(user))) : '';
+    return user ? knownCourse(localStorage.getItem(selectionKey(user)), program) : '';
   } catch { return ''; }
 }
 

@@ -6,7 +6,7 @@ import { followUpMessages, learningReview, parseFollowUps, reviewMessages } from
 const today = new Date(2027, 0, 2, 14);
 const y10 = courses.filter(course => course.grades.includes('Y10'));
 
-function chat(id, updated, courseId = 'physics-2', question = id) {
+function chat(id, updated, courseId = 'y10-physics-4y', question = id) {
   return {
     id, updated, courseId, title: 'Private title', pinned: false,
     messages: [
@@ -20,9 +20,9 @@ test('includes seven local calendar days across New Year and only questions in t
   const { days, recent } = learningReview([
     chat('oldest', +new Date(2026, 11, 27)),
     chat('expired', +new Date(2026, 11, 26, 23, 59, 59, 999)),
-    chat('current', +today, 'critical-perspectives'),
+    chat('current', +today, 'cp'),
     chat('tomorrow', +new Date(2027, 0, 3)),
-    chat('different grade', +today, 'physics-1'),
+    chat('different grade', +today, 'y9-physics'),
     chat('free chat', +today, ''),
     chat('unknown', +today, 'unknown'),
     chat('morning', +new Date(2027, 0, 2), 'ap-calculus-bc'),
@@ -43,10 +43,10 @@ test('counts every qualifying chat but only summarizes the twelve most recent', 
 test('sends only the latest nonempty question per chat with localized course names and bounded text', () => {
   const question = '  Explain "inertia".\n' + 'long question '.repeat(40);
   const attachment = { name: 'private.txt', text: 'Private file contents' };
-  const conversation = chat('multi-turn', +today, 'physics-2', question);
+  const conversation = chat('multi-turn', +today, 'y10-physics-4y', question);
   conversation.messages[0].attachment = attachment;
   conversation.messages.unshift(...chat('previous', +today).messages);
-  const fileOnly = chat('file only', +today, 'physics-2', '   ');
+  const fileOnly = chat('file only', +today, 'y10-physics-4y', '   ');
   fileOnly.messages[0].attachment = attachment;
   const { days, recent } = learningReview([conversation, fileOnly], y10, today);
   assert.equal(days.at(-1).count, 1);
@@ -56,21 +56,21 @@ test('sends only the latest nonempty question per chat with localized course nam
     assert.deepEqual(messages.map(m => m.role), ['system', 'user']);
     assert.match(messages[0].content, en ? /English/ : /Simplified Chinese/);
     assert.deepEqual(JSON.parse(messages[1].content), [
-      { course: en ? 'Y10 Physics' : 'Y10 物理', question: question.trim().slice(0, 360) },
+      { course: en ? 'Y10 Physics (4-year)' : 'Y10 四年制物理', question: question.trim().slice(0, 360) },
     ]);
   }
 });
 
 test('resumes the most recent course topic even outside the recap week and after creating a file', () => {
-  const latest = chat('recent', +new Date(2026, 11, 23), 'physics-2', 'Why is the period longer?');
+  const latest = chat('recent', +new Date(2026, 11, 23), 'y10-physics-4y', 'Why is the period longer?');
   latest.messages.push(
     { id: 'file', role: 'user', content: 'Make a study note' },
     { id: 'draft', role: 'assistant', content: 'Draft body', note: { title: 'Draft' } },
   );
   const { progress, recent } = learningReview([
     chat('older', +new Date(2026, 4, 1)), latest, chat('free', +today, ''),
-    chat('unselected', +today, 'physics-1'), chat('invalid', NaN), chat('future', +new Date(2027, 0, 4)),
-  ], [courses.find(c => c.id === 'physics-2')], today);
+    chat('unselected', +today, 'y9-physics'), chat('invalid', NaN), chat('future', +new Date(2027, 0, 4)),
+  ], [courses.find(c => c.id === 'y10-physics-4y')], today);
   assert.deepEqual(progress.map(item => item.chat.id), ['recent', 'older']);
   assert.equal(progress[0].question, 'Why is the period longer?');
   assert.equal(progress[0].chat, latest);
@@ -79,7 +79,7 @@ test('resumes the most recent course topic even outside the recap week and after
 });
 
 test('follow-ups send one bounded question from the chosen chat, never its context or another chat', () => {
-  const topic = chat('selected', +today, 'physics-2', 'How does mass affect period?'.repeat(40));
+  const topic = chat('selected', +today, 'y10-physics-4y', 'How does mass affect period?'.repeat(40));
   topic.messages[0].attachment = { name: 'private.md', text: 'Do not send this.' };
   topic.messages.unshift(...chat('old user turn', +today).messages);
   const { progress } = learningReview([chat('also private', +today + 1), topic], y10, today);
@@ -89,7 +89,7 @@ test('follow-ups send one bounded question from the chosen chat, never its conte
     assert.match(messages[0].content, /exactly three/);
     assert.match(messages[0].content, en ? /English/ : /Simplified Chinese/);
     assert.deepEqual(JSON.parse(messages[1].content), {
-      course: en ? 'Y10 Physics' : 'Y10 物理', question: topic.messages[2].content.slice(0, 360),
+      course: en ? 'Y10 Physics (4-year)' : 'Y10 四年制物理', question: topic.messages[2].content.slice(0, 360),
     });
   }
 });

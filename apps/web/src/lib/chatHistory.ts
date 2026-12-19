@@ -1,8 +1,8 @@
 import type { ReplyNotice } from './chatReply';
 import type { TextAttachment } from './chatAttachment';
 import type { DocumentFormat } from './chatNote';
-import type { ActivitySummary } from '@hfi/shared';
-import { useEffect, useState } from 'react';
+import { migrateCourseId, type ActivitySummary } from '@hfi/shared';
+import { useEffect, useMemo, useState } from 'react';
 
 export interface ChatMsg {
   id: string;
@@ -86,7 +86,7 @@ function historyStore(user: string, change?: ChatEdit | Turn | NoteEdit | Summar
   });
 }
 
-export function useChatHistory(user?: string) {
+export function useChatHistory(user?: string, program?: 3 | 4 | '') {
   const [chats, setChats] = useState<Chat[]>([]);
   const [failed, setFailed] = useState(false);
   const [ready, setReady] = useState(false);
@@ -115,5 +115,10 @@ export function useChatHistory(user?: string) {
   const saveTurn = (chat: Chat, after?: string) => write({ chat, after });
   const saveNote = (id: string, original: ChatMsg, replacement: ChatMsg) => write({ id, original, replacement });
   const saveSummary = (id: string, summary: string) => write({ id, summary });
-  return { chats, failed, ready, update, saveSummary, saveTurn, saveNote };
+  const mapped = useMemo(() => chats.map(chat => {
+    if (!chat.courseId) return chat;
+    const courseId = migrateCourseId(chat.courseId, program);
+    return courseId === chat.courseId ? chat : { ...chat, courseId };
+  }), [chats, program]);
+  return { chats: mapped, failed, ready, update, saveSummary, saveTurn, saveNote };
 }

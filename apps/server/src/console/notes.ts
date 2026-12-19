@@ -5,7 +5,7 @@ import busboy from 'busboy';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { z } from 'zod';
-import { courses, courseSubjects, grades, HFI_ERROR_CODES, matchesCourse } from '@hfi/shared';
+import { legacyCourses, migrateCourseId, courses, courseSubjects, grades, HFI_ERROR_CODES, matchesCourse } from '@hfi/shared';
 import { type NoteRecord, store } from '../db/store.js';
 import { putNoteFile, readNoteFile, removeNoteFile } from '../db/note-files.js';
 import { saveStore } from '../db/persistence.js';
@@ -18,7 +18,7 @@ const jsonLimit = bodyLimit({ maxSize: 64 * 1024 });
 const fileName = z.string().min(1).max(255)
   .regex(/^[^<>:"/\\|?*\p{Cc}\p{Cf}]+\.(pdf|docx|pptx|xlsx|txt|md|csv|json|png|jpe?g)$/iu);
 const byId = new Map(courses.map(c => [c.id, c]));
-const course = z.string().refine(id => byId.has(id));
+const course = z.string().transform(id => migrateCourseId(id)).refine(id => byId.has(id));
 const noteSchema = z.object({
   courseId: course,
   title: z.string().trim().min(1).max(80),
@@ -50,14 +50,14 @@ notesRouter.get('/notes', requireAuth, c => {
   if (!parsed.success) return jsonErr(c, 400, HFI_ERROR_CODES.VALIDATION_ERROR, '无效的查询条件');
   const { courseId, subject, grade, kind, q, mine, page, facets } = parsed.data;
   const userId = c.get('user').id;
-  const matchingIds = q && new Set([...courses, legacyLanguage].filter(c => matchesCourse(c, q)).map(c => c.id));
+  const matchingIds = q && new Set([...courses, ...legacyCourses, legacyLanguage].filter(c => matchesCourse(c, q)).map(c => c.id));
   const countsBySubject: Record<string, number> = {};
   const countsByCourse: Record<string, number> = Object.create(null);
   const items = [];
   let total = 0;
   for (const note of store.notes) {
-    const id = note.courseId === 'ap-physics-2-plus' ? 'ap-physics-2' : note.courseId;
-    const entry = id === legacyLanguage.id ? legacyLanguage : byId.get(id);
+    const id = migrateCourseId(note.courseId);
+    const entry = id === legacyLanguage.id ? legacyLanguage : byId.get(id) ?? legacyCourses.find(c => c.id === id);
     if (grade && !entry?.grades.includes(grade)) continue;
     if (mine === '1' && note.userId !== userId) continue;
     if (kind && kind !== (note.file ? 'file' : 'note')) continue;

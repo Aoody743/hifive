@@ -1,4 +1,4 @@
-import { courses, courseSubjects, matchesCourse, type Course, type Grade, type Subject } from '@hfi/shared';
+import { legacyCourses, courses, courseSubjects, matchesCourse, type Course, type Grade, type Subject } from '@hfi/shared';
 import { knownCourse } from '@/lib/courseMemory';
 import { language, t, useLanguage } from '@/lib/locale';
 import { PlatformSelect } from './PlatformSelect';
@@ -9,7 +9,7 @@ export const catalog = [...courses].sort((a, b) =>
   || (a.group === 'ap' ? 0 : a.grades[0].localeCompare(b.grades[0], 'en', { numeric: true })));
 
 export function subjectFor(id: string) {
-  return id === 'second-language' ? 'other' : byId.get(knownCourse(id))?.subject;
+  return id === 'second-language' ? 'other' : byId.get(knownCourse(id))?.subject ?? legacyCourses.find(c => c.id === id)?.subject;
 }
 
 export function inScope(c: Course, grade: Grade | '', subject: Subject | '') {
@@ -27,7 +27,7 @@ const retiredCourses = new Map([
 ]);
 
 export function courseName(id: string) {
-  const course = byId.get(knownCourse(id)) ?? retiredCourses.get(id);
+  const course = byId.get(knownCourse(id)) ?? legacyCourses.find(c => c.id === id) ?? retiredCourses.get(id);
   if (course) return language === 'en' ? course.en : course.zh;
   // Retired subjects remain readable on saved notes without becoming selectable.
   return id.split('-').map(word => /^(ap|esl|ecc|ela|eap|pe|sat|toefl|ielts)$/.test(word)

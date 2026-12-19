@@ -3,7 +3,7 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import { ArrowRight01Icon, StarIcon } from '@hugeicons/core-free-icons';
 import { toast } from '@/components/liquid-glass/glass-toast';
 import { CampusHeading } from '@/components/ui/CourseBrowser';
-import type { Course } from '@hfi/shared';
+import { migrateCourseId, type Course } from '@hfi/shared';
 import { byId, catalog, courseName } from '@/components/ui/CourseSelect';
 import { CoursePicker } from '@/components/ui/StudyTools';
 import { useAuthStore } from '@/lib/auth';
@@ -30,7 +30,7 @@ export function LearnPage({ plan, open, chats, historyFailed }: {
   const [stars, setStars] = useState<string[]>(() => {
     try {
       const ids = JSON.parse(localStorage.getItem(key) ?? '[]');
-      return Array.isArray(ids) ? ids.filter(id => byId.has(id)) : [];
+      return Array.isArray(ids) ? ids.filter(id => typeof id === 'string').map(id => migrateCourseId(id, plan.grade === 'Y10' ? plan.program : '')).filter(id => byId.has(id)) : [];
     } catch { return []; }
   });
   const [browsing, setBrowsing] = useState(false);
@@ -79,7 +79,7 @@ const courseArt: Record<string, string> = {
   'ap-english-literature': 'quill', 'ap-english-language': 'typewriter',
   'english-literature': 'classics', 'chinese-literature': 'scroll',
   'english-11': 'classics', 'english-12': 'analysis',
-  eap: 'academic', ecc: 'mic', 'critical-perspectives': 'analysis',
+  eap: 'academic', ecc: 'mic', cp: 'analysis',
   'ap-physics-c-em': 'magnet', 'ap-physics-c-mechanics': 'cradle',
   'ap-environmental-science': 'leaves', 'ap-statistics': 'chart',
   'ap-psychology': 'brain', 'ap-music-theory': 'music', 'ap-calculus-ab': 'calculator',

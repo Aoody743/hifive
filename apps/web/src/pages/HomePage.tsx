@@ -23,7 +23,7 @@ const models = [
 
 function CampusFeatures() {
   const en = useLanguage() === 'en';
-  const [selected, select] = useState(() => courses.find(c => c.id === 'physics-2')?.id ?? courses[0].id);
+  const [selected, select] = useState(() => courses.find(c => c.id === 'y10-physics-4y')?.id ?? courses[0].id);
   const { question, answer, file } = courses.find(c => c.id === selected)!.example[en ? 'en' : 'zh'];
   const ap = courses.filter(c => c.group === 'ap').length;
   return <section className="campus-feature">
