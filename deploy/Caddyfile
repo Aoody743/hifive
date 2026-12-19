@@ -1,0 +1,19 @@
+{$DOMAIN::80} {
+    @api path /v1 /v1/* /api /api/* /healthz
+    handle @api {
+        reverse_proxy hfi-server:8787 {
+            header_up Accept-Encoding identity
+            flush_interval -1
+            transport http {
+                dial_timeout 10s
+                response_header_timeout 300s
+                read_timeout 300s
+            }
+        }
+    }
+
+    handle {
+        encode gzip zstd
+        reverse_proxy hfi-web:80
+    }
+}

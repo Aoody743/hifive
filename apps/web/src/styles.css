@@ -1,0 +1,482 @@
+@import 'tailwindcss';
+
+/* Liquid Glass & HiFive theme driver via <html data-theme="light" | "dark"> */
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
+@theme {
+  --text-micro: 0.6875rem; /* 11px: badges, mono tags */
+  --text-micro--line-height: 1.5;
+  --text-caption: 0.75rem; /* 12px: captions, eyebrows, meta */
+  --text-caption--line-height: 1.5;
+  --text-ui: 0.8125rem; /* 13px: controls, navigation, tables, code */
+  --text-ui--line-height: 1.5;
+  --text-body-sm: 0.875rem; /* 14px: short secondary text */
+  --text-body-sm--line-height: 1.5;
+  --text-body: 0.9375rem; /* 15px: running text */
+  --text-body--line-height: 1.7;
+  --text-lead: 1.0625rem; /* 17px: page descriptions */
+  --text-lead--line-height: 1.6;
+  --text-title: 1.375rem; /* 22px: section headings */
+  --text-title--line-height: 1.25;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-stage: var(--stage);
+  --color-surface: var(--surface);
+  --color-brand: var(--brand);
+  --color-primary: #1765ce;
+  --font-sans: 'Geist Variable', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'Geist Mono Variable', 'SF Mono', ui-monospace, Menlo, Monaco, Consolas, monospace;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+:root {
+  --background: #fbfbfc;
+  --surface: #ffffff;
+  --selection: #e6eef9;
+  --stage: #ececee;
+  --muted: #f3f3f5;
+  --code: #f5f6f8;
+  --foreground: #0b0b0c;
+  --muted-foreground: #66666e;
+  --faint: #7c7e88;
+  --border: rgba(0, 0, 0, 0.08);
+  --border-strong: rgba(10, 15, 28, 0.14);
+  --rail: rgba(10, 20, 40, 0.075);
+  --node: rgba(10, 20, 40, 0.22);
+  --brand: #3291ff;
+  --ring: #2788f5;
+
+  /* CRITICAL: must be a #hex color for Canvas2D liquid-glass controls (Switch/Checkbox/RangeSlider) */
+  --glass-surface: #ececee;
+
+  --status-ok: #047857;
+  --status-ok-bg: rgba(4, 120, 87, 0.1);
+  --status-warn: #b45309;
+  --status-warn-bg: rgba(180, 83, 9, 0.11);
+  --status-err: #be123c;
+  --status-err-bg: rgba(190, 18, 60, 0.1);
+  --status-info: #165db9;
+  --status-info-bg: rgba(50, 145, 255, 0.11);
+}
+
+[data-theme='dark'] {
+  --background: #202124;
+  --surface: #28292d;
+  --selection: #2c405b;
+  --stage: #35363b;
+  --muted: #303136;
+  --code: #242529;
+  --foreground: #f4f4f5;
+  --muted-foreground: #b9bbc4;
+  --faint: #a6a8b1;
+  --border: rgba(255, 255, 255, 0.10);
+  --border-strong: rgba(255, 255, 255, 0.20);
+  --rail: rgba(220, 230, 255, 0.08);
+  --node: rgba(220, 230, 255, 0.24);
+  --brand: #78b6ff;
+  --ring: #3291ff;
+
+  /* CRITICAL: #hex for dark Canvas2D controls */
+  --glass-surface: #35363b;
+
+  --status-ok: #34d399;
+  --status-ok-bg: rgba(52, 211, 153, 0.13);
+  --status-warn: #fbbf24;
+  --status-warn-bg: rgba(251, 191, 36, 0.13);
+  --status-err: #ff91a1;
+  --status-err-bg: rgba(251, 113, 133, 0.13);
+  --status-info: #80beff;
+  --status-info-bg: rgba(50, 145, 255, 0.15);
+}
+
+@layer base {
+  @media (prefers-reduced-motion: no-preference) {
+    :where(html[data-theme-fade], html[data-theme-fade] *) {
+      transition-property: background-color, color, border-color, fill, stroke;
+      transition-duration: 160ms;
+      transition-timing-function: ease-out;
+    }
+  }
+
+  html,
+  body,
+  #root {
+    min-height: 100%;
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--brand) 22%, transparent);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  button,
+  a,
+  summary,
+  [role='button'],
+  [role='slider'],
+  [role='switch'],
+  [role='tab'] {
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Only the material changes. Keep the native moving canvas, its transform,
+   and the kit's timeline; while held, show the original optics unfiltered. */
+button[data-glass-host] {
+  --flat-fill: var(--stage);
+  --flat-mask: url(#hfi-stage);
+  background: var(--flat-fill);
+  color: var(--foreground);
+  border-color: transparent;
+  backdrop-filter: none;
+}
+button[data-glass-host]:is(.bg-primary, [aria-current=true], [aria-pressed=true], [data-tone=solid]) {
+  --flat-fill: var(--selection);
+  --flat-mask: url(#hfi-selection);
+  color: var(--status-info);
+}
+button[data-glass-host]:is([data-tone=destructive], .text-\[var\(--status-err\)\]) {
+  color: var(--status-err);
+}
+button[data-glass-host]:not([data-hfi-press]) > canvas {
+  filter: var(--flat-mask);
+}
+[data-glass-popup] > canvas,
+[data-glass-accordion-item]:not([data-hfi-press]) > canvas {
+  filter: url(#hfi-surface) drop-shadow(0 2px 6px rgb(0 0 0 / 9%));
+}
+[data-glass-popup][data-glass-off] {
+  background: var(--surface) !important;
+  backdrop-filter: none !important;
+}
+
+/* The label normally drawn inside the moving lens is now the original DOM
+   label above the same moving pill. Never jump the highlight to its endpoint. */
+[role=radiogroup]:not([data-hfi-press]) > canvas {
+  filter: url(#hfi-selection) drop-shadow(0 1px 1px rgb(0 0 0 / 7%));
+  z-index: 1 !important;
+}
+[role=radiogroup]:not([data-glass-traveling]) [role=radio]:has([data-glass-highlight]) {
+  color: var(--status-info);
+}
+[role=slider]:not([data-hfi-press]) > canvas {
+  filter: url(#hfi-surface);
+}
+
+/* A clearable input splits and merges its trailing control. Keep that same
+   shape instead of painting a permanent rectangle over the moving end. */
+[data-slot=input-group]:not([data-hfi-press]) {
+  --field-edge: color-mix(in srgb, var(--foreground) 24%, transparent);
+  &:focus-within { --field-edge: color-mix(in srgb, var(--foreground) 38%, transparent); }
+  & > canvas { filter: url(#hfi-surface) drop-shadow(0 0 0.8px var(--field-edge)); }
+  &:not([data-glass-ready]) {
+    background: var(--surface);
+    border-color: var(--border);
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+}
+
+/* Static surfaces have no moving silhouette. Use their native CSS outline;
+   scope this to their own canvas so nested controls still work independently. */
+:is(.chat-composer, [role=dialog], [role=alertdialog], [data-glass-toast])[data-glass-host]:not([data-hfi-press]) {
+  background: var(--surface) !important;
+  border-color: var(--border) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  & > canvas { visibility: hidden; }
+  &:focus-within { border-color: var(--border-strong) !important; }
+}
+:is(button[data-glass-host],.chat-composer,[data-slot=input-group])[data-hfi-press]:not([data-glass-ready]) {
+  background: var(--selection);
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+}
+
+html:has(.chat-shell), body:has(.chat-shell), .chat-shell {
+  overflow: clip;
+  overscroll-behavior: none;
+}
+.app-brand { white-space: nowrap; }
+:root { --composer-width: 720px; }
+.composer-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  flex: none;
+}
+/* One field: keep the toolbar inside the same shell as the prompt. */
+.demo-composer {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  grid-template-areas: "file file file" "add prompt actions";
+  align-items: center;
+  gap: 0 4px;
+  padding: 7px;
+  & textarea { grid-area: prompt; padding-inline: 3px; line-height: 24px; field-sizing: fixed; min-height: 40px; }
+  & .composer-add { grid-area: add; }
+  & .composer-actions { grid-area: actions; }
+  & .composer-file {
+    grid-area: file;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: fit-content;
+    max-width: calc(100% - 10px);
+    margin: 2px 0 4px 5px;
+    padding-left: 10px;
+    border-radius: 18px;
+    background: var(--stage);
+    font-size: 13px;
+  }
+  &[data-expanded] {
+    grid-template-areas: "file file file" "prompt prompt prompt" "add . actions";
+    & textarea {
+      min-height: calc(2lh + 1rem);
+      padding-inline: 12px;
+      margin-bottom: 4px;
+    }
+  }
+}
+@media (width < 360px) {
+  .chat-stage { padding-inline: 8px; }
+}
+@container chat (width < 352px) {
+  .demo-composer {
+    column-gap: 1px;
+    & .composer-actions .composer-quiet {
+      min-width: 40px;
+      padding-inline: 2px !important;
+      font-size: 13px;
+      & > span { gap: 0; }
+      & svg { display: none; }
+    }
+  }
+}
+.demo-composer button.composer-quiet:not([data-hfi-press]) {
+  --flat-fill: var(--surface);
+  --flat-mask: url(#hfi-surface);
+  color: var(--muted-foreground);
+}
+.demo-composer button.composer-add:not([data-hfi-press]) { color: var(--foreground); }
+.tier-popover { width: min(258px, calc(100vw - 28px)); }
+/* The captions are inside the same hit area as the rail. Both a tap on a
+   caption and a drag address the single, keyboard-accessible range input. */
+.reply-tiers {
+  min-width: 0;
+  margin-inline: 8px;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+}
+.reply-tiers [data-slider-stops] {
+  color: var(--muted-foreground);
+  &[data-disabled], [data-disabled] & { opacity: .6; cursor: default; }
+  & [data-selected] { color: var(--status-info); font-weight: 650; }
+  & > canvas { filter: drop-shadow(0 1px 1px rgb(0 0 0 / 12%)); }
+}
+.reply-tiers [data-slider-fallback] { display: none; }
+.reply-tiers canvas:not([width]) + [data-slider-fallback] {
+  display: block;
+  position: absolute;
+  inset-inline: 0;
+  height: 8px;
+  translate: 0 -50%;
+  background: var(--rail);
+  border-radius: 999px;
+  & > span { display: block; height: 100%; background: var(--brand); border-radius: inherit; }
+  & > i {
+    position: absolute;
+    top: 50%;
+    translate: -50% -50%;
+    border-radius: inherit;
+    background: white;
+    box-shadow: 0 0 0 1px var(--border), 0 1px 3px rgb(0 0 0 / 12%);
+  }
+}
+.model-picker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 300px;
+  height: 40px;
+}
+.model-picker [data-glass-carousel-step] {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+}
+.model-picker [data-glass-carousel-step] svg { width: 16px; height: 16px; }
+.chat-stage { container: chat / size; }
+@container chat (height < 550px) {
+  .chat-stage > section { padding-block: 10px; gap: 12px; }
+  .chat-greeting { gap: 8px; padding-bottom: 0; }
+  .chat-stage textarea { max-height: 18cqh; }
+}
+@container chat (height < 260px) {
+  .chat-greeting { display: none; }
+  .chat-stage > section { gap: 4px; padding-block: 4px; }
+}
+
+/* The renderer only sets canvas dimensions after initializing WebGL. */
+[role=switch]:has(> canvas:not([width])) {
+  background: var(--node);
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 3px auto 3px 3px;
+    aspect-ratio: 1.35;
+    border-radius: inherit;
+    background: white;
+  }
+  &[aria-checked=true] {
+    background: var(--brand);
+    &::before { inset-inline: auto 3px; }
+  }
+}
+
+.dialog-fields {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+.dialog-fields .grid > * {
+  min-width: 0;
+}
+.dialog-fields > * {
+  flex-shrink: 0;
+  min-width: 0;
+  max-width: 100%;
+}
+.dialog-fields [role="combobox"] > span {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.dialog-fields[data-scroll] {
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-inline: 4px;
+}
+
+.data-table {
+  overflow-wrap: anywhere;
+}
+.data-table th {
+  white-space: nowrap;
+}
+@media (width < 68rem) {
+  .data-table, .data-table tbody {
+    display: block;
+  }
+  .data-table thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .data-table tbody tr {
+    display: grid;
+    gap: 8px;
+    padding: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  }
+  .data-table tbody td {
+    display: grid;
+    grid-template-columns: minmax(0, 33%) minmax(0, 1fr);
+    gap: 3px 12px;
+    align-items: center;
+    justify-items: end;
+    text-align: right;
+    padding: 0;
+  }
+  .data-table td::before {
+    content: attr(data-label);
+    justify-self: start;
+    text-align: left;
+    font: 400 12px/1.5 var(--font-sans);
+    color: var(--muted-foreground);
+    white-space: normal;
+  }
+  .data-table td > * {
+    max-width: 100%;
+    grid-column: 2;
+  }
+}
+
+/* Architectural micro-rivet at frame intersections (inspired by liquidglass.onemorethink.dev) */
+.hfi-rivet {
+  position: absolute;
+  z-index: 2;
+  width: 7px;
+  height: 7px;
+  pointer-events: none;
+}
+.hfi-rivet::before,
+.hfi-rivet::after {
+  content: '';
+  position: absolute;
+  background: var(--node);
+}
+.hfi-rivet::before {
+  left: 3px;
+  top: 0;
+  width: 1px;
+  height: 7px;
+}
+.hfi-rivet::after {
+  top: 3px;
+  left: 0;
+  width: 7px;
+  height: 1px;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

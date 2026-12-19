@@ -1,0 +1,126 @@
+.preferences-page { max-width: 760px; margin-inline: auto; }
+.preferences-heading {
+  position: sticky; top: -1px; z-index: 2; background: var(--surface);
+  display: flex; align-items: center; gap: 10px; padding-block: 4px 14px; flex-wrap: wrap;
+}
+.preferences-heading::before {
+  content: ''; position: absolute; inset: -48px 0 100%; background: inherit; pointer-events: none;
+}
+.preferences-heading .shell-icon { margin-left: -10px; }
+.save-preferences { margin-left: auto; }
+.save-preferences:disabled { opacity: .55; }
+.plan-editor, .chat-settings { padding-top: 24px; }
+.plan-editor { display: grid; gap: 22px; }
+.plan-editor .campus-search { width: 100%; }
+.plan-levels {
+  display: grid; grid-template-columns: 4fr 3fr; gap: 20px 32px;
+}
+.plan-grade:only-child { grid-column: 1 / -1; }
+.plan-levels legend, .plan-list legend {
+  color: var(--foreground); font-size: 15px; line-height: 1.5; font-weight: 600; margin-bottom: 8px;
+}
+.plan-levels fieldset > div {
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0,1fr); gap: 3px;
+  padding: 4px; background: var(--muted); border-radius: 10px;
+}
+:is(.plan-levels,.plan-options) label { cursor: pointer; position: relative; }
+:is(.plan-levels,.plan-options) input {
+  position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer;
+}
+.plan-levels input:disabled { cursor: default; }
+.plan-levels input:disabled + span { opacity: .52; }
+.plan-levels label span {
+  display: grid; place-items: center; min-height: 36px; border-radius: 7px;
+  color: var(--muted-foreground); font-size: 14px; font-weight: 500;
+}
+.plan-levels label[data-selected=true] span {
+  color: var(--foreground); background: var(--surface);
+  box-shadow: 0 1px 4px #1218281a; font-weight: 650;
+}
+.plan-levels input:focus-visible + span, .plan-options label:has(:focus-visible) {
+  outline: 2px solid var(--ring); outline-offset: 1px;
+}
+.plan-count, .plan-list > p { font-size: 13px; color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+.plan-list fieldset + fieldset { margin-top: 20px; }
+.plan-list > p { padding-block: 36px; text-align: center; }
+.plan-options { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 3px 20px; }
+.plan-options label {
+  display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center;
+  gap: 10px; min-height: 48px; padding: 7px 10px 7px 8px; border-radius: 8px;
+  font-size: 14px; line-height: 1.45; overflow-wrap: anywhere;
+}
+.plan-editor input { scroll-margin: 72px 0 16px; }
+.plan-options .course-mark { width: 30px; height: 30px; font-size: 13px; }
+.plan-options label[data-selected=true] { background: var(--selection); }
+.plan-check {
+  display: grid; place-items: center; width: 18px; height: 18px;
+  border: 1.5px solid var(--faint); border-radius: 5px; color: white;
+}
+.plan-options label[data-selected=true] .plan-check { background: var(--accent); border-color: var(--accent); }
+@media (hover: hover) {
+  .plan-levels label:hover input:enabled + span { color: var(--foreground); }
+  .plan-options label[data-selected=false]:hover { background: var(--muted); }
+  .plan-options label:hover .plan-check { border-color: var(--accent); }
+}
+
+.course-onboarding { container: campus / inline-size; }
+.study-dialog.course-onboarding::backdrop { background: #f5f6f8; }
+[data-theme=dark] .study-dialog.course-onboarding::backdrop { background: #17181a; }
+.course-onboarding .study-panel { gap: 18px; padding-block: 22px; }
+.course-onboarding header h2 { display: flex; align-items: center; gap: 10px; }
+.course-onboarding header button {
+  flex: none; font-size: 14px; color: var(--muted-foreground);
+}
+.course-onboarding footer {
+  display: flex; align-items: center; gap: 12px; flex: none; flex-wrap: wrap;
+}
+.course-onboarding footer button { margin-left: auto; }
+.welcome-plan { width: min(480px, calc(100% - 28px)); }
+.welcome-body, .choose-courses .plan-list {
+  min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
+  margin: -4px; padding: 4px;
+}
+.welcome-body .plan-levels { grid-template-columns: 1fr; }
+.welcome-body .chat-switches { margin-top: 18px; overflow: clip; overflow-clip-margin: 4px; }
+.welcome-body .chat-switches button[role=switch] { border-radius: 999px; min-height: 0; padding: 0; }
+.welcome-body .chat-switches button[role=switch]:has(canvas[width]) { background: transparent; }
+.choose-courses { width: min(700px, calc(100% - 28px)); }
+.choose-courses .plan-list { height: 460px; }
+.choose-courses footer { padding-top: 14px; border-top: 1px solid var(--border); }
+.course-onboarding[data-short] .study-panel { max-height: calc(var(--study-height) - 12px); }
+.course-onboarding[data-short] footer { padding-top: 4px; }
+.course-onboarding[data-short] .plan-levels { grid-template-columns: 4fr 3fr; gap: 12px; }
+@container campus (width < 400px) {
+  .course-onboarding header h2 { gap: 6px; font-size: 17px; }
+  .course-onboarding header h2 img { width: 26px; }
+  .course-onboarding header button { font-size: 13px; gap: 4px; }
+  .course-onboarding footer { gap: 8px; }
+  .course-onboarding footer .plan-count { flex: 1; }
+}
+@container campus (width < 335px) {
+  .course-onboarding .study-panel header button { padding-inline: 6px; }
+  .course-onboarding .onboarding-language svg { display: none; }
+  .course-onboarding[data-short] .plan-levels { grid-template-columns: 1fr; }
+}
+.chat-settings { overflow-x: clip; }
+.chat-settings textarea { scroll-margin: 68px 0 16px; }
+.chat-settings textarea:focus { outline-offset: -2px; }
+.reset-chat { margin-top: 16px; color: var(--status-info); min-height: 40px; font-size: 14px; cursor: pointer; }
+.reset-chat:disabled { color: var(--muted-foreground); }
+@container campus (width < 580px) {
+  .preferences-heading { padding-block: 0 8px; }
+  .preferences-page .campus-views { gap: 24px; }
+  .preferences-page .campus-views button { font-size: 15px; }
+  .plan-editor, .chat-settings { padding-top: 18px; }
+  .plan-editor, .plan-levels { gap: 16px; }
+  .plan-levels, .plan-options { grid-template-columns: minmax(0,1fr); }
+  .plan-list legend { margin-bottom: 4px; }
+  .plan-list fieldset + fieldset { margin-top: 16px; }
+  .course-onboarding .study-panel { gap: 12px; padding-block: 16px; }
+  .preferences-page .campus-sections { row-gap: 0; }
+  .preferences-page .plan-count { font-size: 12px; }
+}
+@media (height < 470px) {
+  .preferences-heading { padding-block: 0 6px; }
+  .chat-settings textarea { height: 100px; scroll-margin: 54px 0 8px; }
+}

@@ -1,0 +1,86 @@
+.ops-list .ops-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 12rem) minmax(0, 11rem);
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.ops-filters label, .ops-filters select, .ops-list .ops-refresh {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  height: 40px;
+  border-radius: 8px;
+  padding: 0 12px;
+  gap: 9px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  font-size: 14px;
+}
+.ops-filters label svg { color: var(--muted-foreground); flex-shrink: 0; }
+.ops-filters input { min-width: 0; width: 100%; outline: none; }
+.ops-filters input::placeholder { color: var(--muted-foreground); }
+.ops-filters select { width: 100%; cursor: pointer; text-overflow: ellipsis; }
+.ops-list .ops-refresh { cursor: pointer; justify-content: center; width: 40px; }
+.ops-list .ops-refresh:disabled { opacity: .6; cursor: wait; }
+.ops-list .ops-refresh:hover { background: var(--muted); }
+.ops-filters label:focus-within, .ops-list :is(button,select):focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.ops-list .ops-state { padding: 30px 14px; text-align: center; font-size: 14px; color: var(--muted-foreground); }
+.ops-state button, .ops-trace { color: var(--brand); cursor: pointer; font-weight: 500; }
+.ops-state button { margin-inline-start: 12px; }
+.ops-trace { max-width: 100%; text-align: inherit; font-family: var(--font-mono); }
+.ops-trace:hover, .ops-state button:hover { text-decoration: underline; text-underline-offset: 3px; }
+.ops-log time { font-size: 11px; margin-top: 3px; font-variant-numeric: tabular-nums; }
+.ops-list .table-region { scroll-margin-block-start: 12px; }
+.ops-list .data-table td { min-width: 0; }
+.ops-list .data-table td > * { min-width: 0; }
+.ops-list .data-table tbody tr:hover { background-color: color-mix(in srgb, var(--muted) 55%, transparent); }
+.ops-account-toggle { display: inline-flex; position: relative; align-items: center; gap: 8px; cursor: pointer; font-size: 12px; }
+.ops-account-toggle:disabled { cursor: wait; opacity: .6; }
+.ops-account-toggle::before {
+  content: '';
+  width: 30px;
+  height: 18px;
+  border-radius: 10px;
+  background: var(--muted-foreground);
+}
+.ops-account-toggle::after {
+  content: '';
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: white;
+  transform: translateX(2px);
+}
+.ops-account-toggle[aria-checked=true]::before { background: #1765ce; }
+.ops-account-toggle[aria-checked=true]::after { transform: translateX(14px); }
+@media (min-width: 68rem) {
+  .ops-list .data-table :is(td,th) { padding: 11px 12px; }
+  .ops-list .data-table th { white-space: normal; overflow-wrap: normal; }
+  .ops-log .ops-trace { max-width: 18ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle; }
+  .ops-log td:first-child { width: 19%; }
+  .ops-log td:nth-child(3) { width: 21%; }
+}
+@media (68rem <= width < 1300px) {
+  .ops-list .data-table :is(td,th) { padding: 10px 8px; }
+  .ops-log .ops-trace { max-width: 15ch; }
+  .ops-log .data-table td:nth-child(5), .ops-log .data-table td:nth-child(6) { white-space: nowrap; }
+}
+@media (max-width: 720px) {
+  .ops-list .ops-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .ops-filters label { grid-column: 1 / -1; }
+  .ops-filters label, .ops-filters select { height: 44px; padding: 0 9px; }
+  .ops-filters input { font-size: 16px; }
+  .ops-filters input::placeholder { font-size: 14px; }
+  .ops-account-toggle { min-height: 36px; }
+}
+
+@media (min-width: 721px) {
+  .ops-users .ops-filters:has(button) { grid-template-columns: minmax(0, 1fr) minmax(0, 10rem) minmax(0, 9rem) auto; }
+}
+@media (max-width: 720px) {
+  .ops-users .ops-filters button { grid-column: 1 / -1; }
+}
+.add-member { background: #205ce4; color: white; padding: 0 18px; min-height: 40px; border-radius: 10px; font-weight: 500; font-size: 14px; cursor: pointer; }
+.add-member:hover { background: #174cc1; }
+.add-member:disabled { opacity: .65; cursor: wait; }

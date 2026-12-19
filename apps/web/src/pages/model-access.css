@@ -1,0 +1,30 @@
+.model-access { container-type: inline-size; font-size: 14px; }
+.model-access fieldset { min-width: 0; }
+.access-defaults, .access-row, .access-head { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 18px; }
+.access-defaults { margin: 8px 0 28px; }
+.access-defaults label { font-weight: 550; min-width: 0; }
+.model-access select, .model-access input[type=text] { width: 100%; min-width: 0; padding: 0 10px; height: 40px; border-radius: 9px; border: 1px solid var(--border-strong); background: var(--surface); text-overflow: ellipsis; font-weight: 400; }
+.model-access select { margin-top: 8px; cursor: pointer; }
+.access-list { border: 1px solid var(--border); background: var(--surface); border-radius: 14px; }
+.access-row, .access-head { padding: 15px 16px; }
+.access-head { background: var(--muted); border-radius: 14px 14px 0 0; font-size: 13px; font-weight: 550; }
+.access-row { border-top: 1px solid var(--border); align-items: center; }
+.access-row b { font-weight: 600; overflow-wrap: anywhere; }
+.access-row small { display: block; color: var(--muted-foreground); overflow-wrap: anywhere; font-size: 12px; margin-top: 3px; }
+.access-row div:not(:first-child) { display:flex; align-items:center; gap: 9px; }
+.access-row div span { display:none; }
+.access-row input[type=checkbox] { appearance:auto; width: 18px; height: 18px; flex:none; accent-color:#205ce4; cursor:pointer; }
+.model-access :disabled:not(fieldset) { opacity:.52; cursor:default; }
+.model-access p { font-size: 13px; line-height:1.6; color:var(--muted-foreground); margin-top:14px; }
+.model-access [role=alert] { color: var(--status-err); }
+.model-access footer { display:flex; justify-content:flex-end; gap:10px; margin-top:18px; }
+.model-access button { padding:10px 18px; border-radius:10px; cursor:pointer; }
+.model-access button[type=submit] { background:#205ce4; color:white; }
+@container (max-width: 810px) {
+  .access-defaults { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+  .access-head { display:none; }
+  .access-row { grid-template-columns:minmax(0,1fr); gap:12px; }
+  .access-row:nth-child(2) { border-top:0; }
+  .access-row div span { display:block; flex:0 0 6.5em; font-size:13px; }
+  .model-access select, .model-access input[type=text] { font-size:16px; height:44px; }
+}

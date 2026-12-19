@@ -1,0 +1,75 @@
+.campus-page { container: campus / inline-size; padding-bottom: 40px; }
+.campus-heading, .campus-actions, .campus-search, .campus-sections, .campus-views {
+  display: flex; align-items: center;
+}
+.campus-heading { gap: 16px; margin-bottom: 28px; min-height: var(--control-size); }
+.campus-heading h1 { flex: none; }
+.campus-heading > .campus-search { margin-left: auto; }
+.campus-heading > .campus-search + .campus-actions { margin-left: 0; }
+.campus-heading > .year-tabs { margin-left: auto; }
+.campus-actions { margin-left: auto; gap: 10px; }
+.campus-search {
+  width: 230px; height: 40px; padding-inline: 14px 5px; gap: 9px;
+  background: var(--muted); color: var(--muted-foreground); border-radius: var(--control-radius, 8px);
+}
+.campus-search input { flex: 1; min-width: 0; outline: none; font-size: 14px; color: var(--foreground); }
+.campus-search input::placeholder { color: var(--muted-foreground); }
+.campus-search input::-webkit-search-cancel-button { display: none; }
+.campus-search:focus-within { box-shadow: 0 0 0 2px var(--ring); background: var(--surface); }
+.campus-search button { display: grid; place-items: center; width: 32px; height: 32px; cursor: pointer; }
+.year-tabs { display: flex; min-width: 0; }
+.year-tabs [role=radiogroup] { gap: 0; background: var(--muted); border-radius: 10px; }
+.year-tabs [role=radio] { min-width: 52px; padding-inline: 10px; border-radius: 7px; font-size: 14px; }
+.year-tabs [role=radio] [data-glass-highlight] { border-radius: 7px; background: var(--surface); }
+.year-tabs [role=radio][aria-checked=false] { color: var(--muted-foreground); font-weight: 500; }
+.year-tabs [role=radiogroup]:not([data-hfi-press]) > canvas { filter: url(#hfi-surface) drop-shadow(0 1px 2px rgb(0 0 0 / 10%)); }
+
+[data-subject=math] { --ink: #144ba5; --paper: #dceaff; }
+[data-subject=science] { --ink: #146042; --paper: #d9f3e5; }
+[data-subject=english] { --ink: #9d3334; --paper: #ffe3dd; }
+[data-subject=society] { --ink: #8b4b0a; --paper: #ffebc8; }
+[data-subject=other] { --ink: #07586b; --paper: #d7f1f5; }
+.course-mark {
+  flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 8px;
+  color: var(--ink); background: color-mix(in srgb, var(--paper) 76%, var(--surface));
+  font-weight: 650; font-size: 15px;
+}
+[data-theme=dark] .course-mark { background: color-mix(in srgb, var(--ink) 32%, var(--surface)); color: var(--paper); }
+.campus-sections { justify-content: space-between; flex-wrap: wrap; gap: 10px; border-bottom: 1px solid var(--border); }
+.campus-views { gap: 26px; max-width: 100%; }
+.campus-views button {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  font-size: 15px; font-weight: 500; color: var(--muted-foreground); cursor: pointer; white-space: nowrap;
+  min-height: 48px; position: relative;
+}
+.campus-views button:hover { color: var(--foreground); }
+.campus-views button[aria-pressed=true] { color: var(--foreground); font-weight: 650; }
+.campus-views button[aria-pressed=true]::after {
+  content: ''; position: absolute; inset: auto 0 -1px; height: 2px;
+  border-radius: 1px; background: var(--accent);
+}
+.campus-views small { font-weight: 500; color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+@container campus (width < 680px) {
+  .campus-heading { display: grid; grid-template-columns: auto minmax(0,1fr); gap: 16px 8px; margin-bottom: 18px; }
+  .campus-heading > .campus-search { grid-area: 2/1/3/-1; width: 100%; }
+  .campus-heading .year-tabs { grid-area: 2/1/3/-1; }
+  .year-tabs > div, .year-tabs [role=radiogroup] { width: 100%; }
+  .year-tabs [role=radio] { flex: 1; min-width: 0; padding-inline: 4px; height: 34px; }
+  .campus-actions { justify-content: end; gap: 6px; max-width: 100%; }
+  .campus-search { width: min(224px, 100%); }
+  .campus-search input { font-size: 16px; }
+  .campus-views { gap: 18px; }
+  .campus-views button { font-size: 14px; }
+}
+@container campus (width < 410px) {
+  .key-controls { gap: 8px; }
+  .key-controls label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .key-controls > button { width: 40px; padding-inline: 0; }
+  .connect-page .campus-views { width: 100%; justify-content: space-between; gap: 4px; }
+  .connect-page .campus-views button { font-size: 13px; }
+  .campus-views { gap: 14px; }
+}
+@container campus (width < 330px) {
+  .connect-page .campus-views button { font-size: 12px; }
+  .campus-views { gap: 12px; }
+}

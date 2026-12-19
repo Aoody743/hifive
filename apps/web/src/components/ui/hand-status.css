@@ -1,0 +1,24 @@
+.hand-status {
+  display: inline-flex; align-items: center; gap: 10px; min-height: 30px;
+  vertical-align: middle; color: var(--muted-foreground); font-size: 14px;
+}
+.hand-status img {
+  width: 24px; height: 24px; margin: 0; flex: none; transform-origin: 58% 86%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hand-status img { animation: hifive-wave 1.85s ease-in-out infinite; }
+  .hand-status[data-drawing=true] img { animation: hifive-sketch 1.45s ease-in-out infinite; }
+}
+@keyframes hifive-wave {
+  0%, 74%, 100% { transform: none; }
+  18% { transform: translateY(-2px) rotate(19deg); }
+  34% { transform: translateY(-2px) rotate(-7deg); }
+  51% { transform: translateY(-2px) rotate(13deg); }
+}
+@keyframes hifive-sketch {
+  0%, 100% { transform: translate(-2px, 1px) rotate(-5deg); }
+  22% { transform: translate(1px, -3px) rotate(9deg); }
+  38% { transform: translate(4px, -1px) rotate(15deg); }
+  59% { transform: translate(-1px, 2px) rotate(1deg); }
+  78% { transform: translate(4px, 1px) rotate(10deg); }
+}

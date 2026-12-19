@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HiFive Activity Preview</title>
+    <style>
+      body { margin: 0; }
+      .fixture-controls { display: flex; height: 42px; align-items: center; gap: 8px; overflow: auto; padding: 0 8px; border-bottom: 1px solid var(--border); background: var(--surface); white-space: nowrap; font-size: 12px; }
+      .fixture-controls button { min-height: 32px; padding: 0 9px; border: 1px solid var(--border-strong); border-radius: 5px; }
+      .fixture-stage .activity-app { height: var(--activity-viewport-height, calc(100dvh - 42px)); }
+      .fixture-exit { display: grid; min-height: calc(100dvh - 42px); place-content: center; gap: 20px; padding: 24px; }
+      .fixture-exit button { min-height: 44px; border: 1px solid var(--border-strong); border-radius: 7px; padding: 0 16px; }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="./activity.tsx"></script>
+  </body>
+</html>

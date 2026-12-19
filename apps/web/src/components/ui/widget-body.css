@@ -1,0 +1,169 @@
+.generated-lessons .widget-body {
+  --widget-gap: 16px;
+  --widget-section-gap: 24px;
+  container: widget / inline-size;
+  position: relative;
+  isolation: isolate;
+  contain: layout paint;
+  min-width: 0;
+  max-width: 100%;
+  padding: 6px;
+  color: var(--foreground);
+  font-size: 1rem;
+  line-height: 1.65;
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+}
+.widget-body[data-density=compact], .widget-body [data-density=compact] {
+  --widget-gap: 12px;
+  --widget-section-gap: 16px;
+}
+.widget-body[data-density=comfortable], .widget-body [data-density=comfortable] {
+  --widget-gap: 16px;
+  --widget-section-gap: 24px;
+}
+.widget-body[data-layout], .widget-body [data-layout] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--widget-gap);
+}
+.widget-body[data-layout=split], .widget-body [data-layout=split] {
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: var(--widget-section-gap);
+}
+.widget-body[data-layout=compare], .widget-body [data-layout=compare] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--widget-section-gap);
+}
+.widget-body[data-layout=grid], .widget-body [data-layout=grid] {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+}
+.widget-body :where(div, section, header, footer, aside, span, figure, fieldset, label, blockquote, li, p, button, input, select, textarea) {
+  min-width: 0;
+  max-width: 100%;
+}
+.widget-body :where(p, ul, ol, dl, blockquote, figure, pre) { margin: 0; }
+.generated-lessons .widget-body strong { color: inherit; font-size: inherit; }
+.widget-body [hidden] { display: none !important; }
+.widget-body :where(fieldset) { margin: 0; padding: 0; border: 0; }
+.widget-body legend { margin-bottom: 8px; padding: 0; font-weight: 600; }
+.widget-body :where(p, li, dd, blockquote) { text-wrap: pretty; }
+.widget-body :where(p, blockquote) { max-inline-size: 70ch; }
+.widget-body :where(section, div, figure, blockquote) > :where(p, ul, ol, dl, blockquote, pre, details) + :where(p, ul, ol, dl, blockquote, pre, details) {
+  margin-top: var(--widget-gap);
+}
+.generated-lessons .widget-body :is(h1, h2, h3, h4, h5, h6) {
+  display: block;
+  margin: 0 0 8px;
+  font-family: inherit;
+  font-weight: 600;
+  font-style: normal;
+  font-size: 1.125rem;
+  line-height: 1.4;
+  letter-spacing: 0;
+  text-wrap: balance;
+}
+.generated-lessons .widget-body h1 { font-size: 1.5rem; }
+.generated-lessons .widget-body h2 { font-size: 1.375rem; }
+.generated-lessons .widget-body h3 { font-size: 1.25rem; }
+.generated-lessons .widget-tools .scene-actions > button:only-child { position: static; }
+.generated-lessons .widget-tools .scene-actions { justify-content: end; }
+.generated-lessons .widget-body blockquote {
+  padding: 8px 0;
+  border: 0;
+  color: var(--foreground);
+  font-family: inherit;
+  font-size: 1.125rem;
+  line-height: 1.7;
+}
+.generated-lessons .widget-body button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  vertical-align: middle;
+  min-height: 40px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: var(--muted);
+  color: var(--foreground);
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.4;
+  font-family: inherit;
+  white-space: normal;
+  text-align: center;
+  cursor: pointer;
+}
+.generated-lessons .widget-body button:is(:hover, [aria-pressed=true]) {
+  color: var(--status-info);
+  background: var(--status-info-bg);
+}
+.generated-lessons .widget-body button:disabled { opacity: .5; cursor: default; }
+.generated-lessons .widget-body blockquote button { padding: 0 5px; border-radius: 6px; background: transparent; font: inherit; }
+.generated-lessons .widget-body :is(button, input, select, textarea, label) { font-family: var(--font-sans) !important; }
+.generated-lessons .widget-body blockquote button { font-family: inherit !important; }
+.widget-body blockquote button + button { margin-left: 2px; }
+.widget-body :is(button, input, select, textarea, summary, [role=button]):focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
+.widget-body [role=button] { cursor: pointer; }
+.generated-lessons .widget-body svg:not(.katex svg) { display: block; width: 100%; max-width: 100%; height: auto; font-family: inherit; }
+.widget-body svg:not(.katex svg) text { font-family: inherit; font-style: normal; }
+.widget-body svg:not(.katex svg) text:not([font-size]):not([style*="font-size"]) { font-size: 16px; }
+.generated-lessons .widget-body > :is(section, div, figure, svg):only-child {
+  width: 100% !important;
+  max-width: none !important;
+  margin-inline: 0 !important;
+}
+.generated-lessons .widget-body > input[type=range] { width: 100%; }
+.generated-lessons .widget-body label:has(> input[type=range]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 8px;
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+.widget-body label > input[type=range] { min-width: 80px; flex: 1; height: 40px; cursor: pointer; }
+.widget-body :is(input, progress, meter) { accent-color: var(--blue); max-width: 100%; }
+.widget-body input:not([type=range], [type=checkbox], [type=radio], [type=color]), .widget-body select, .widget-body textarea {
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--foreground);
+  font: inherit;
+}
+.widget-body textarea { display: block; width: 100%; resize: vertical; line-height: 1.6; }
+.widget-body :is(input, select, textarea):disabled { opacity: .5; }
+.widget-body input:is([type=checkbox], [type=radio]) { flex: 0 0 20px; width: 20px; height: 20px; vertical-align: middle; }
+.widget-body input[type=color] { width: 44px; height: 44px; padding: 3px; border: 1px solid var(--border-strong); border-radius: 6px; background: var(--surface); }
+.widget-body label:has(> input:is([type=checkbox], [type=radio])) { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; }
+.widget-body table { display: block; width: 100%; max-width: 100%; overflow-x: auto; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.widget-body caption { padding-bottom: 8px; color: var(--muted-foreground); text-align: start; }
+.widget-body :is(td, th) { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: start; }
+.widget-body th { font-weight: 600; }
+.widget-body :is(output, progress, meter) { font-variant-numeric: tabular-nums; }
+.widget-body summary { min-height: 40px; padding-block: 6px; cursor: pointer; color: var(--status-info); }
+.widget-body :is(small, figcaption) { font-size: .875rem; line-height: 1.6; color: var(--muted-foreground); }
+.widget-body figcaption { margin-top: 8px; }
+.widget-body :is(code, kbd, pre) { font-family: var(--font-mono); font-size: .9375rem; }
+.widget-body pre { overflow-x: auto; padding: 14px; border-radius: 8px; background: var(--code); line-height: 1.7; }
+.widget-body :is(ul, ol) { padding-inline-start: 24px; }
+.widget-body li + li { margin-top: 6px; }
+.widget-body dt { font-weight: 600; }
+.widget-body dd { margin-inline-start: 0; }
+@container widget (max-width: 34rem) {
+  .widget-body [data-layout=split], .widget-body [data-layout=compare] {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+@container lesson (max-width: 34rem) {
+  .widget-body[data-layout=split], .widget-body[data-layout=compare] {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}

@@ -1,0 +1,71 @@
+.learn-dashboard {
+  display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr);
+  align-items: start; gap: 32px 8%; padding-top: 28px; border-top: 1px solid var(--border);
+}
+.learn-dashboard header, .progress-pager, .progress-meta, .progress-meta > span,
+.learn-dashboard button, .progress-actions, .recap-result {
+  display: flex; align-items: center;
+}
+.learn-dashboard header { min-height: 40px; justify-content: space-between; gap: 8px; }
+.learn-dashboard h2 { font-size: 18px; font-weight: 650; line-height: 1.4; }
+.learn-dashboard button {
+  cursor: pointer; min-height: var(--control-size); border-radius: var(--control-radius);
+  gap: 6px; font-size: 14px; line-height: 1.45; font-weight: 550; color: var(--status-info);
+}
+.learn-dashboard button svg { flex: none; }
+.learn-dashboard .shell-icon:disabled { opacity: .4; background: transparent; }
+.progress-pager, .progress-meta time, .learning-recap header span, .study-days span {
+  font-weight: 400; color: var(--muted-foreground); font-size: 13px; font-variant-numeric: tabular-nums;
+}
+.progress-pager { white-space: nowrap; }
+.progress-pager span { min-width: 44px; text-align: center; }
+.progress-meta {
+  gap: 6px 14px; flex-wrap: wrap; margin-top: 16px; color: var(--muted-foreground);
+  font-size: 14px; font-weight: 500; line-height: 1.4;
+}
+.progress-meta > span { gap: 8px; overflow-wrap: anywhere; }
+.progress-meta .course-mark { width: 26px; height: 26px; font-size: 12px; border-radius: 6px; }
+.progress-question {
+  margin-block: 12px 16px; font-size: 18px; line-height: 1.55; font-weight: 500;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.progress-actions, .recap-result { gap: 8px 18px; flex-wrap: wrap; }
+.progress-resume:hover { text-decoration: underline; text-underline-offset: 3px; }
+.progress-status, .recap-result span { font-size: 14px; color: var(--muted-foreground); }
+.progress-status { margin-top: 16px; }
+.learn-dashboard [role=alert] { color: var(--status-err); }
+.progress-questions { margin-top: 14px; }
+.progress-questions li + li { border-top: 1px solid var(--border); }
+.progress-questions button {
+  width: 100%; gap: 12px; justify-content: space-between; text-align: start; padding-block: 12px;
+  font-weight: 450; color: var(--foreground); line-height: 1.6; overflow-wrap: anywhere;
+}
+.progress-questions svg { color: var(--muted-foreground); }
+.progress-questions button:hover, .progress-questions button:hover svg { color: var(--status-info); }
+.study-days {
+  display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin-block: 18px;
+}
+.study-days li { display: grid; justify-items: center; gap: 8px; }
+.study-days b {
+  display: grid; place-items: center; font-weight: 500; font-size: 14px; font-variant-numeric: tabular-nums;
+  width: 32px; height: 32px; border-radius: 50%; color: var(--muted-foreground);
+}
+.study-days [aria-current] b { color: var(--status-info); box-shadow: inset 0 0 0 1.5px currentColor; }
+.study-days [data-active=true] b { background: var(--selection); color: var(--status-info); font-weight: 650; }
+.study-days [data-active=true][aria-current] b { color: white; background: var(--accent); box-shadow: none; }
+.recap-result { justify-content: space-between; min-height: var(--control-size); }
+.recap-result p { width: 100%; white-space: pre-line; font-size: 15px; line-height: 1.75; overflow-wrap: anywhere; }
+@container campus (width < 700px) {
+  .learn-dashboard { grid-template-columns: minmax(0, 1fr); gap: 24px; padding-top: 16px; }
+  .learning-recap { border-top: 1px solid var(--border); padding-top: 16px; }
+  .learn-dashboard h2, .progress-question { font-size: 17px; }
+  .progress-meta { margin-top: 10px; }
+  .study-days { margin-block: 12px 16px; }
+}
+@container campus (width < 345px) {
+  .learn-dashboard h2 { font-size: 16px; }
+  .progress-actions, .recap-result { column-gap: 10px; }
+  .learn-dashboard button { font-size: 13px; gap: 4px; }
+  .study-days { gap: 0; }
+}

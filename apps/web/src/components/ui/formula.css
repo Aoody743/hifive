@@ -1,0 +1,13 @@
+.math-formula {
+  display: inline-block;
+  vertical-align: middle;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overflow-wrap: normal;
+  white-space: nowrap;
+  padding: .12em .06em;
+}
+.math-formula.math-block { display: block; padding-block: .3em; }
+.math-formula .katex { font-size: 1.1em; }
+.math-formula .katex-display { margin: 0; width: max-content; min-width: 100%; }

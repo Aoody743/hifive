@@ -1,0 +1,25 @@
+{
+  "name": "hfi-ai-platform",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev:server": "npm --workspace @hfi/server run dev",
+    "dev:web": "npm --workspace @hfi/web run dev",
+    "build": "npm --workspace @hfi/shared run build && npm --workspace @hfi/server run build && npm --workspace @hfi/web run build",
+    "typecheck": "npm run courses:build && npm --workspace @hfi/server run typecheck && npm --workspace @hfi/web run typecheck",
+    "courses:check": "node packages/shared/scripts/courses.mjs --check",
+    "courses:build": "npm --workspace @hfi/shared run build",
+    "courses:update": "git submodule update --init --remote -- course-library && npm run courses:build",
+    "predev:server": "npm run courses:build",
+    "predev:web": "npm run courses:build",
+    "test": "node --test packages/shared/test/*.test.mjs apps/server/test/*.test.mjs apps/web/test/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}

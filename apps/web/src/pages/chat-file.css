@@ -1,0 +1,36 @@
+.chat-note-file .chat-note-open { padding-inline-end: 0; }
+.chat-file-name { display: flex; min-width: 0; }
+.chat-file-name > :last-child { flex: none; }
+.chat-file-share, .chat-file-shared {
+  flex: none; padding-inline: 8px; font-size: 14px; font-weight: 550; white-space: nowrap;
+}
+.chat-file-share { min-height: 40px; color: var(--status-info); border-radius: var(--control-radius); }
+.chat-file-share:enabled:hover { background: var(--selection); }
+.chat-file-shared { color: var(--muted-foreground); }
+.chat-note-file button:disabled { opacity: .55; cursor: default; }
+.md-mark[data-format=pdf] { color: var(--status-err); background: var(--status-err-bg); }
+.document-download { display: flex; flex: none; align-items: center; gap: 2px; }
+.document-format {
+  min-height: 40px; max-width: 112px; padding: 6px 22px 6px 8px;
+  border: 1px solid var(--border-strong); border-radius: 7px;
+  background: var(--surface); color: var(--foreground); font-size: 13px; cursor: pointer;
+}
+.document-format:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.document-download[aria-busy=true] .chat-note-download { opacity: .5; }
+.study-dialog.note-editor:is(.note-editor-pdf, .note-editor-docx) { width: min(900px, calc(100% - 28px)); }
+.note-editor .document-reading { padding-block: 0; max-height: 62dvh; }
+.note-editor .study-panel > header > h2 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (width < 480px) {
+  .note-editor .study-panel > header { flex-wrap: wrap; }
+  .note-editor .study-panel > header > h2 { flex: 1; }
+  .note-editor .note-editor-tools { order: 2; flex-basis: 100%; justify-content: flex-end; margin-left: 0; }
+  .note-editor .note-edit span { display: none; }
+  .note-editor .note-edit { width: 36px; justify-content: center; }
+  .note-editor .document-format { max-width: 102px; }
+}
+@container chat (width < 400px) {
+  .chat-note-file { gap: 0; padding-inline-end: 4px; }
+  .chat-note-file .md-mark { width: 32px; height: 38px; }
+  .chat-note-file .chat-note-open { gap: 8px; padding-inline-start: 8px; }
+  .chat-file-share, .chat-file-shared { font-size: 13px; }
+}

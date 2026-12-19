@@ -1,0 +1,53 @@
+.generated-lessons {
+  --plot-blue: var(--blue); --plot-green: var(--green);
+  container: lesson / inline-size; width: 100%; white-space: normal;
+}
+.home.generated-lessons > .lesson-demo { padding-inline: 0; }
+.home.generated-lessons .lesson-demo article {
+  grid-template-columns: minmax(0,1fr); gap: 14px; padding: 18px 0;
+  min-height: 0; width: 100%; max-width: none; margin: 0;
+}
+.generated-lessons .lesson-copy { display: contents; }
+.generated-lessons .lesson-copy h2 { grid-row: 1; font-size: 24px; font-weight: 600; line-height: 1.4; text-wrap: balance; }
+.generated-lessons .lesson-copy .lesson-intro { grid-row: 2; }
+.generated-lessons .home-choices button[role=tab] { border-radius: 0; padding-inline: 0; }
+.generated-lessons .lesson-copy .tax-result { font-size: 16px; gap: 6px; }
+.generated-lessons .lesson-copy .tax-result > span:only-child { color: var(--blue); }
+.generated-lessons .lesson-copy .tax-result > span:only-child::before { clip-path: none; }
+.generated-lessons .lesson-copy strong { font-variant-numeric: tabular-nums; }
+.generated-lessons .lesson-figure { position: relative; width: 100%; min-width: 0; padding-block: 0; }
+.scene-plot { position: relative; }
+.scene-plot .scene-ink { position: absolute; inset: 0; width: 100%; pointer-events: none; }
+.scene-ink text { font-family: inherit; font-size: 24px; font-weight: 600; font-style: normal; }
+.generated-lessons .scene-actions { align-items: center; }
+.scene-actions button { color: var(--muted-foreground); border-radius: 50%; width: 40px; padding: 0; }
+.scene-actions button:hover, .scene-actions button[aria-pressed=true] { background: var(--status-info-bg); color: var(--blue); }
+.scene-actions button svg { width: 18px; fill: none; }
+.scene-actions > button:only-child { position: absolute; right: -34px; top: 0; }
+.figure-modes { display: flex; gap: 4px; }
+.study-figure[data-type] { display: flex; flex-direction: column; }
+.study-figure[data-type] .scene-actions { order: 1; }
+.figure-plot { display: block; width: 100%; touch-action: pan-y; cursor: ew-resize; user-select: none; overflow: visible; }
+.figure-plot text { font: 14px system-ui, sans-serif; }
+.study-figure img.figure-plot { aspect-ratio: 8/5; touch-action: none; cursor: crosshair; margin: 6px auto; }
+[data-theme=dark] .study-figure img.figure-plot { filter: invert(1) hue-rotate(180deg); }
+.study-figure label span { overflow-wrap: anywhere; max-width: 40%; }
+.figure-plot text:not([fill]) { fill: var(--muted-foreground); }
+.study-figure[data-type=pendulum] .figure-plot > text { font-size: 14px; }
+.figure-readout { display: grid; gap: 8px; font-variant-numeric: tabular-nums; }
+.figure-readout > span { color: var(--muted-foreground); }
+.figure-readout b, .figure-readout .math-formula { color: var(--plot-blue); }
+.figure-readout > span:nth-child(2) b { color: var(--plot-green); }
+.study-figure label { padding-block: 4px; }
+.study-figure output { min-width: 4.5em; text-align: end; }
+.answer-markdown:has(.generated-lessons) { width: 100%; }
+.student-shell main .answer-markdown h1 { font-size: 1.26em; }
+[role=log] .message-body:has(.generated-lessons) { width: 100%; max-width: none; background: none; padding-inline: 0; }
+.study-dialog.note-dialog:has(.generated-lessons) { width: min(756px,calc(100% - 28px)); }
+.note-dialog .note-reading:has(.generated-lessons) { max-height: 70dvh; }
+@container lesson (max-width: 530px) {
+  .generated-lessons .lesson-copy h2 { font-size: 21px; }
+  .scene-actions > button:only-child { right: 0; top: -8px; }
+  .generated-lessons .lesson-figure label { padding-inline: 0; gap: 10px; }
+  .figure-plot text { font-size: 17px; }
+}

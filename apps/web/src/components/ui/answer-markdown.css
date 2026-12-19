@@ -1,0 +1,78 @@
+.answer-markdown {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.answer-markdown > * + * { margin-top: .75em; }
+.answer-markdown :is(h1,h2,h3,h4,h5,h6) {
+  font-weight: 650;
+  line-height: 1.42;
+  text-wrap: pretty;
+}
+.answer-markdown :not(:first-child):is(h1,h2,h3,h4,h5,h6) { margin-top: 1.2em; }
+.answer-markdown h1 { font-size: 1.32em; }
+.answer-markdown h2 { font-size: 1.18em; }
+.answer-markdown h3 { font-size: 1.07em; }
+.answer-markdown p { white-space: pre-wrap; }
+.answer-markdown :is(ul,ol) { padding-inline-start: 1.5em; }
+.answer-markdown ul { list-style: disc; }
+.answer-markdown ol { list-style: decimal; }
+.answer-markdown :is(li + li, li > ul, li > ol, li > p + p) { margin-top: .25em; }
+.answer-markdown li::marker { color: var(--muted-foreground); }
+.answer-markdown .task-list-item { list-style: none; }
+.answer-markdown .task-list-item input { margin-inline: -1.35em .45em; }
+.answer-markdown :is(a, a:visited) { color: var(--status-info); text-decoration: underline; text-underline-offset: .18em; }
+.answer-markdown strong { font-weight: 650; }
+.answer-markdown blockquote { border-inline-start: 3px solid var(--border-strong); padding-inline-start: .85em; }
+.answer-markdown hr { border-color: var(--border-strong); }
+.answer-markdown :not(pre) > code {
+  font-size: .91em;
+  padding: .1em .32em;
+  border-radius: 5px;
+  background: var(--rail);
+}
+.answer-markdown :is(.answer-table, pre) {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+}
+.answer-markdown pre {
+  background: var(--code);
+  white-space: pre;
+  overflow-wrap: normal;
+  padding: .85em 1em;
+  font-size: .88em;
+  line-height: 1.6;
+  tab-size: 4;
+}
+.answer-table table { width: 100%; min-width: 25rem; border-collapse: collapse; font-size: .94em; }
+.answer-table :is(th,td) {
+  padding: .55em .82em;
+  min-width: 7em;
+  text-align: start;
+  vertical-align: top;
+  white-space: normal;
+  border-bottom: 1px solid var(--border);
+}
+.answer-table :is(th,td) + :is(th,td) { border-inline-start: 1px solid var(--border); }
+.answer-table th { background: var(--rail); font-weight: 600; }
+.answer-table tbody tr:last-child td { border-bottom: 0; }
+
+.answer-diagram img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.answer-diagram summary {
+  cursor: pointer;
+  color: var(--muted-foreground);
+  width: fit-content;
+  font-size: .87em;
+  padding-block: .5em;
+}

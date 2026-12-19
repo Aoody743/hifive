@@ -1,0 +1,24 @@
+node_modules/
+dist/
+build/
+.env
+.env.local
+.env.*.local
+*.log
+.DS_Store
+coverage/
+.turbo/
+.hfi-data/
+
+# Local environments, deployment bindings and private operational records
+.env.*
+!.env.example
+*.env
+*.secret
+*.pem
+*.key
+*.sqlite*
+.edgeone/
+deploy/HIFIVE-DEMO.md
+docs/08-COMPREHENSIVE-AUDIT-2026-12-17.md
+packages/shared/src/generated/

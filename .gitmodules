@@ -1,0 +1,7 @@
+[submodule "course-library"]
+	path = course-library
+	url = https://github.com/Aoody743/hifive-courses.git
+	branch = main
+[submodule "liquid-glass"]
+	path = liquid-glass
+	url = https://github.com/bilalgursen/liquid-glass.git

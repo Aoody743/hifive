@@ -1,0 +1,136 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: hfi_platform
+      POSTGRES_USER: hfi
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hfi -d hfi_platform"]
+      interval: 10s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--requirepass", "${REDIS_PASSWORD:?Set REDIS_PASSWORD}"]
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD:?Set REDIS_PASSWORD}", "ping"]
+      interval: 10s
+      retries: 5
+
+  magpie:
+    image: ghcr.io/yetone/magpie:latest
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3425:3425"
+      - "127.0.0.1:3430:3430"
+    environment:
+      - MAGPIE_WEB_KEY=${MAGPIE_WEB_KEY:?Set MAGPIE_WEB_KEY}
+    volumes:
+      - magpie_config:/config
+    command: ["web", "--addr", "0.0.0.0:3430", "--no-open"]
+
+  hfi-server:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.server
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    # One process owns the encrypted snapshot. Do not scale horizontally.
+    deploy:
+      replicas: 1
+      update_config:
+        order: stop-first
+    stop_grace_period: 5m15s
+    volumes:
+      - hfi_state:/var/lib/hfi
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - >-
+          fetch('http://127.0.0.1:8787/healthz')
+          .then(r => r.ok ? r.json() : null)
+          .then(s => process.exit(s?.ok && s.service === 'hfi-server' && s.storageDriver !== 'memory' ? 0 : 1))
+          .catch(() => process.exit(1))
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    environment:
+      NODE_ENV: production
+      HFI_DATA_DIR: /var/lib/hfi
+      HFI_ADMIN_EMAIL: ${HFI_ADMIN_EMAIL:-}
+      HFI_ADMIN_PASSWORD: ${HFI_ADMIN_PASSWORD:-}
+      PORT: 8787
+      PUBLIC_URL: ${PUBLIC_URL:-http://127.0.0.1}
+      WEB_ORIGIN: ${WEB_ORIGIN:-http://127.0.0.1}
+      STORAGE_DRIVER: ${STORAGE_DRIVER:-postgres}
+      DATABASE_URL: postgresql://hfi:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@postgres:5432/hfi_platform
+      REDIS_URL: redis://:${REDIS_PASSWORD:?Set REDIS_PASSWORD}@redis:6379
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET}
+      MASTER_ENCRYPTION_KEY: ${MASTER_ENCRYPTION_KEY:?Set MASTER_ENCRYPTION_KEY}
+      SMTP_ENABLED: ${SMTP_ENABLED:-false}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-465}
+      SMTP_SECURE: ${SMTP_SECURE:-true}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      SMTP_FROM_NAME: ${SMTP_FROM_NAME:-HFI AI Platform}
+      SMTP_FROM_EMAIL: ${SMTP_FROM_EMAIL:-noreply@hfi.local}
+      REQUIRE_EMAIL_VERIFICATION: ${REQUIRE_EMAIL_VERIFICATION:-true}
+      DEFAULT_MAGPIE_URL: http://magpie:3425/v1
+      DEFAULT_MAGPIE_KEY: ${DEFAULT_MAGPIE_KEY:-}
+    expose:
+      - "8787"
+
+  hfi-web:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.web
+    restart: unless-stopped
+    depends_on:
+      hfi-server:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/healthz | grep -q hfi-server"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    expose:
+      - "80"
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      DOMAIN: "${DOMAIN:-:80}"
+    depends_on:
+      hfi-web:
+        condition: service_healthy
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  hfi_state:
+  pg_data:
+  redis_data:
+  magpie_config:
+  caddy_data:
+  caddy_config:
