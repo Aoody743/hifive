@@ -185,7 +185,24 @@
 }
 .study-dialog .contribute-course:hover, .preset-file a:hover { color: var(--status-info); text-decoration: underline; }
 .preset-content, .study-options button { overflow-wrap: anywhere; }
-.preset-text { white-space: pre-wrap; }
+.course-guidance {
+  line-height: 1.75;
+  & summary { display: inline-flex; align-items: center; gap: 5px; color: var(--status-info); cursor: pointer; min-height: 40px; }
+  & summary::-webkit-details-marker { display: none; }
+  & details[open] summary svg { transform: rotate(180deg); }
+  & details { margin-top: 4px; }
+  & details h4 { margin-block: 12px 4px; font-weight: 550; }
+  & :is(ol,ul) { padding-left: 20px; }
+  & ol { list-style: decimal; }
+  & ul { list-style: disc; }
+  & pre { white-space: pre-wrap; }
+  & .preset-text p + p { margin-top: 8px; }
+  & button.file-reference {
+    display: inline; min-height: 0; padding: 0; border-radius: 2px; color: var(--status-info);
+    text-decoration: underline; text-underline-offset: 3px;
+  }
+}
+.preset-content .course-guidance + h4 { margin-top: 14px; }
 .preset-content .preset-file {
   line-height: 1.7;
   & summary { display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; font-weight: 500; }
@@ -200,3 +217,6 @@
   & ol { list-style: decimal; padding-left: 20px; }
   & a { display: inline-block; padding-block: 10px; font-size: 13px; }
 }
+
+.preset-file .material-source { margin-right: 16px; }
+.preset-content .no-course-materials { margin-top: 10px; }

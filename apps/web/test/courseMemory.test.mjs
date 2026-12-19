@@ -4,11 +4,11 @@ import { courses, courseSubjects, grades, matchesCourse } from '@hfi/shared';
 import { knownCourse, lastCourse, rememberCourse } from '../src/lib/courseMemory.ts';
 import { inPlan, needsOnboarding, normalizePlan, offered } from '../src/lib/coursePlan.ts';
 
-test('every catalog course has bilingual homepage examples with a reference file', () => {
+test('every catalog course has bilingual homepage examples even without official materials', () => {
   for (const course of courses) {
     for (const locale of ['zh', 'en']) {
       const { question, answer, file } = course.example[locale];
-      for (const value of [question, answer, file.name, file.title]) {
+      for (const value of [question, answer, ...(file ? [file.name, file.title, file.source, file.publisher] : [])]) {
         assert.match(value, /\S/, `${course.id} (${locale})`);
       }
     }

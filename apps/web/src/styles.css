@@ -480,3 +480,11 @@ html:has(.chat-shell), body:has(.chat-shell), .chat-shell {
     transition-duration: 0.01ms !important;
   }
 }
+
+.no-course-materials {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap;
+  font-size: 14px; color: var(--muted-foreground);
+}
+.no-course-materials a { display: inline-flex; align-items: center; min-height: 40px; color: var(--status-info); }
+.no-course-materials a:hover { text-decoration: underline; }
+.course-preview .no-course-materials { border-top: 1px solid var(--border-strong); padding-top: 12px; }

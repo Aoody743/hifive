@@ -1,13 +1,15 @@
-import { test } from 'node:test';
+import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, mkdtempSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, mkdtempSync, rmSync, readFileSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { courses } from '@hfi/shared';
 
+const dataDir = mkdtempSync(join(tmpdir(), 'hifive-notes-'));
+after(() => rmSync(dataDir, { recursive: true, force: true }));
 Object.assign(process.env, {
   NODE_ENV: 'development', STORAGE_DRIVER: 'file', REDIS_URL: '', DATABASE_URL: '',
-  HFI_DATA_DIR: mkdtempSync(join(tmpdir(), 'hifive-notes-')),
+  HFI_DATA_DIR: dataDir,
   SMTP_ENABLED: 'false', SMTP_PASS: '', DEFAULT_MAGPIE_KEY: '', SMTP_FROM_NAME: 'HFI AI Platform',
 });
 const { createApp } = await import('../dist/app.js');

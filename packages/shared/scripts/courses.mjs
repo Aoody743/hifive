@@ -7,7 +7,18 @@ const base = resolve(import.meta.dirname, '..');
 const library = resolve(base, '../../course-library');
 const line = length => z.string().trim().min(1).max(length).regex(/^[^\p{Cc}\p{Cf}]+$/u);
 const example = z.object({ question: line(240), answer: line(640) }).strict();
+const material = z.object({
+  file: line(80).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*(?:\.(zh|en))?\.(md|txt)$/),
+  publisher: line(120),
+  source: line(1024).refine(value => {
+    if (!URL.canParse(value)) return false;
+    const url = new URL(value);
+    return url.protocol === 'https:' && !url.username && !url.password;
+  }, 'Include a public HTTPS source from the issuing institution'),
+}).strict();
+
 const metadata = z.object({
+  materials: z.array(material).max(16).default([]),
   zh: line(80), en: line(100),
   subject: z.enum(['english', 'math', 'science', 'society', 'other']),
   group: z.enum(['ap', 'stem', 'english', 'chinese', 'languages', 'general']),
@@ -41,29 +52,40 @@ function readCourse(root, id) {
     && !Object.hasOwn(Object.prototype, id) && !['second-language', 'ap-physics-2-plus'].includes(id),
     id, 'Use a unique lowercase course ID with letters, numbers and hyphens');
   const dir = join(root, id);
-  const expected = ['course.json', 'files', 'prompt.en.md', 'prompt.zh.md'];
-  check(entries(dir).join('|') === expected.join('|'), id, 'Expected only ' + expected.join(', '));
-  const { order, example, ...fields } = metadata.parse(JSON.parse(read(join(dir, 'course.json'), 16384)));
+  const children = entries(dir);
+  const expected = ['course.json', 'prompt.en.md', 'prompt.zh.md'];
+  check(children.filter(item => item !== 'files').join('|') === expected.join('|'), id, 'Expected ' + expected.join(', ') + ' and optional files/');
+  const { order, example, materials, ...fields } = metadata.parse(JSON.parse(read(join(dir, 'course.json'), 16384)));
   const preset = { zh: read(join(dir, 'prompt.zh.md'), 4096), en: read(join(dir, 'prompt.en.md'), 4096) };
-  const names = entries(join(dir, 'files'));
-  check(names.length && names.length <= 16, dir, 'Include 1–16 files');
+  const names = children.includes('files') ? entries(join(dir, 'files')) : [];
+  const declared = new Map(materials.map(item => [item.file, item]));
+  check(declared.size === materials.length, dir, 'Duplicate file in materials');
+  for (const name of declared.keys()) check(names.includes(name), name, 'Missing file under files/');
   const files = names.map(name => {
-    const match = /^([a-z0-9]+(?:-[a-z0-9]+)*)(?:\.(zh|en))?\.(md|txt)$/.exec(name);
-    check(match && name.length <= 80, name, 'Use e.g. guide.zh.md, guide.en.md or notes.txt');
+    const info = declared.get(name);
+    check(info, name, 'Unlisted file. Include file, publisher and source in course.json materials');
+    const { publisher, source } = info;
+    const language = name.match(/\.(zh|en)\.(?:md|txt)$/)?.[1];
     const path = join(dir, 'files', name);
     const content = read(path, 12288);
     const [first, ...rest] = content.split('\n');
     const title = first.replace(/^#\s+/, '').trim();
-    check(title && title.length <= 100 && rest.join('').trim() && (match[3] !== 'md' || first.startsWith('# ')),
+    check(title && title.length <= 100 && rest.join('').trim() && (!name.endsWith('.md') || first.startsWith('# ')),
       path, 'Add a short title on the first line (# Title for Markdown) and a body');
-    return { name, title, language: match[2], content };
+    return { name, title, language, publisher, source, content };
   });
   for (const lang of ['zh', 'en']) {
     const selected = files.filter(f => !f.language || f.language === lang);
-    check(selected.length, dir, 'Missing materials for ' + lang + ' (or add a language-neutral file)');
     check(selected.reduce((n, f) => n + Buffer.byteLength(f.content), 0) <= 16384, dir, lang + ' materials exceed 16 KiB');
-    const { name, title } = selected[0];
-    example[lang].file = { name, title };
+    const paths = new Set(selected.map(file => 'files/' + file.name));
+    for (const [, target] of preset[lang].matchAll(/\]\(([^)\n]*)\)/g)) {
+      check(paths.has(target), join(dir, 'prompt.' + lang + '.md'),
+        'Link to an available file for this language, e.g. files/guide.' + lang + '.md. Got ' + target);
+    }
+    if (selected.length) {
+      const { name, title, publisher, source } = selected[0];
+      example[lang].file = { name, title, publisher, source };
+    }
   }
   return { order: order ?? Infinity, course: { id, ...fields, example }, preset: { ...preset, files } };
 }

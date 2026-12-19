@@ -1,14 +1,16 @@
-import { test } from 'node:test';
+import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { once } from 'node:events';
-import { mkdtempSync } from 'node:fs';
+import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+const dataDir = mkdtempSync(join(tmpdir(), 'hifive-activities-'));
+after(() => rmSync(dataDir, { recursive: true, force: true }));
 Object.assign(process.env, {
   NODE_ENV: 'development', STORAGE_DRIVER: 'file', REDIS_URL: '', DATABASE_URL: '',
-  HFI_DATA_DIR: mkdtempSync(join(tmpdir(), 'hifive-activities-')),
+  HFI_DATA_DIR: dataDir,
   SMTP_ENABLED: 'false', SMTP_PASS: '', DEFAULT_MAGPIE_KEY: '',
 });
 const { createApp } = await import('../dist/app.js');

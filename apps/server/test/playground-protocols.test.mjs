@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { once } from 'node:events';
 import { courses } from '@hfi/shared';
-import { coursePresets } from '../dist/console/coursePresets.js';
+import { courseContext, courseFor, coursePresets } from '../dist/console/coursePresets.js';
 
 // Exercise actual HFI routing without a real provider or the developer's state.
 Object.assign(process.env, {
@@ -20,10 +20,30 @@ test('each course has a shared bilingual preset', () => {
   for (const { id } of courses) {
     assert.ok(coursePresets[id].en.trim());
     assert.ok(coursePresets[id].zh.trim());
-    for (const language of ['zh', 'en']) {
-      assert.ok(coursePresets[id].files.some(file => (!file.language || file.language === language) && file.content.trim()));
+    for (const file of coursePresets[id].files) {
+      assert.ok(file.content.trim() && file.publisher.trim());
+      assert.match(file.source, /^https:\/\//);
     }
   }
+});
+
+test('unavailable official materials never fall back to sample exercises or another language', () => {
+  const { course, preset } = courseFor('ap-calculus-bc');
+  const file = { name: 'guide.en.md', language: 'en', publisher: 'Test fixture', source: 'https://example.org/test',
+    title: 'Reference', content: '# Reference\nFixture text' };
+  const entry = { course, preset: { ...preset, en: 'See [Reference](files/guide.en.md)', files: [file] } };
+  const zh = courseContext(entry, 'zh');
+  assert.equal(zh.references, '');
+  assert.match(zh.guidance, /暂无官方资料/);
+  assert.ok(!zh.guidance.includes(course.example.zh.answer));
+  const en = courseContext(entry, 'en');
+  assert.ok(en.guidance.includes(entry.preset.en));
+  assert.ok(!en.guidance.includes(file.content));
+  const [doc] = JSON.parse(en.references.split('\n')[1]);
+  assert.equal(doc.path, 'files/guide.en.md');
+  assert.equal(doc.publisher, file.publisher);
+  assert.equal(doc.source, file.source);
+  assert.equal(doc.content, file.content);
 });
 
 test('Playground chooses the provider protocol and native Messages preserves caller data under server policy', async t => {
@@ -87,6 +107,16 @@ test('Playground chooses the provider protocol and native Messages preserves cal
   const preset = (await response.json()).data;
   assert.deepEqual(preset, { id: courseId, ...coursePresets[courseId] });
   assert.equal((await app.request('/api/v1/playground/courses/retired', { headers })).status, 404);
+  const empty = courses.find(item => !coursePresets[item.id].files.length);
+  if (empty) {
+    for (const [content, expected] of [['这门课有官方资料吗？', '暂无官方资料'], ['Official materials?', 'No official materials available']]) {
+      const res = await post('/api/v1/playground/chat', {
+        model: 'hfi-balanced', stream: true, courseId: empty.id, messages: [{ role: 'user', content }],
+      });
+      assert.equal((await res.json()).choices[0].message.content, expected);
+    }
+    assert.equal(received.length, 0);
+  }
   const question = { role: 'user', content: 'Explain equilibrium' };
   const request = { model: 'hfi-balanced', stream: false, messages: [question] };
   const invalid = await post('/api/v1/playground/chat', { ...request, courseId: 'retired' });
@@ -146,17 +176,18 @@ test('Playground chooses the provider protocol and native Messages preserves cal
       const turn = body.messages.at(-1);
       assert.equal(turn.role, 'user');
       assert.ok(turn.content.endsWith(question.content));
-      const files = JSON.parse(turn.content.split('\n')[1]);
-      assert.deepEqual(files, preset.files.filter(f => f.language !== 'zh').map(({ name, content }) => ({ name, content })));
-      assert.ok(!guidance.includes(files[0].content));
+      const expected = courseContext(courseFor(courseId), 'en');
+      assert.ok(guidance.includes(expected.guidance));
+      assert.equal(turn.content, (expected.references ? expected.references + 'Student request:\n' : '') + question.content);
     }
     await post('/api/v1/playground/chat', {
       ...request, courseId, courseLanguage: 'zh', files: [{ content: 'client override' }],
     });
     const localized = received.at(-1).body;
     assert.ok((ant ? localized.system : localized.messages[0].content).includes(preset.zh));
-    assert.deepEqual(JSON.parse(localized.messages.at(-1).content.split('\n')[1]),
-      preset.files.filter(f => f.language !== 'en').map(({ name, content }) => ({ name, content })));
+    const expected = courseContext(courseFor(courseId), 'zh');
+    assert.equal(localized.messages.at(-1).content, (expected.references ? expected.references + 'Student request:\n' : '') + question.content);
+    assert.ok(!JSON.stringify(localized).includes('client override'));
     await send('No course', false);
     assert.equal(received.at(-1).body.messages.at(-1).content, 'No course');
     user.nickname = undefined;

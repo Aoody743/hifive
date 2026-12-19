@@ -17,7 +17,9 @@
     "courses:update": "git submodule update --init --remote -- course-library && npm run courses:build",
     "predev:server": "npm run courses:build",
     "predev:web": "npm run courses:build",
-    "test": "node --test packages/shared/test/*.test.mjs apps/server/test/*.test.mjs apps/web/test/*.test.mjs"
+    "pretest": "npm run courses:build && npm --workspace @hfi/server run build",
+    "test": "node --test packages/shared/test/*.test.mjs apps/server/test/*.test.mjs apps/web/test/*.test.mjs",
+    "clean": "node scripts/clean.mjs"
   },
   "engines": {
     "node": ">=22.0.0"

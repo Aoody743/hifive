@@ -20,11 +20,12 @@ export interface Course {
   grades: readonly Grade[];
   keywords?: string[];
   y10Program?: 3 | 4;
-  example: Record<CourseLanguage, { question: string; answer: string; file: { name: string; title: string } }>;
+  example: Record<CourseLanguage, { question: string; answer: string; file?: CourseSource }>;
 }
 
 export type CourseLanguage = 'zh' | 'en';
-export type CourseFile = { name: string; title: string; language?: CourseLanguage; content: string };
+export type CourseSource = { name: string; title: string; publisher: string; source: string };
+export type CourseFile = CourseSource & { language?: CourseLanguage; content: string };
 export type CoursePreset = Record<CourseLanguage, string> & { files: CourseFile[] };
 export { courses } from './generated/catalog.js';
 

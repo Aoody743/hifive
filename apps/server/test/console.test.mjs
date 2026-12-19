@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtempSync, readFileSync} from 'node:fs';
+import {mkdtempSync, readFileSync, rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {UsageReader} from '../dist/gateway/usage.js';
@@ -29,8 +29,9 @@ test('English email previews preserve branding and do not expose codes in subjec
   }
 });
 
-test('usage logging persists without charging account balances', async () => {
+test('usage logging persists without charging account balances', async t => {
   const dir = mkdtempSync(join(tmpdir(),'hfi-console-test-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
   Object.assign(process.env, {HFI_DATA_DIR:dir, STORAGE_DRIVER:'file', NODE_ENV:'development', REDIS_URL:'', SMTP_ENABLED:'false', DEFAULT_MAGPIE_KEY:''});
   const {loadStore,saveStore} = await import('../dist/db/persistence.js');
   const {store} = await import('../dist/db/store.js');

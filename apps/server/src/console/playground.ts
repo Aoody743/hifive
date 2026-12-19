@@ -8,7 +8,7 @@ import { settleUsageAndLog } from '../gateway/billing.js';
 import { dispatchWithScheduler } from '../gateway/scheduler.js';
 import { generateTraceId } from '../security/hash.js';
 import { clientIpOf, jsonErr, jsonOk, requireAuth, type AuthContextVariables } from './middleware.js';
-import { courseContext, courseFor } from './coursePresets.js';
+import { courseContext, courseFor, missingMaterialsReply } from './coursePresets.js';
 import { assessContentRequest, AssistantOutputInspector, contentPolicyPrompt, contentPolicyRefusal } from '../security/contentPolicy.js';
 
 export const playgroundRouter = new Hono<{ Variables: AuthContextVariables }>();
@@ -85,13 +85,15 @@ playgroundRouter.post('/playground/chat', requireAuth, async (c) => {
   const policy = assessContentRequest(last.content);
   const safety = contentPolicyPrompt(policy);
   const instructions = [safety, identityPrompt(user)];
+  let materialsReply: string | undefined;
   if (courseId) {
     const entry = courseFor(courseId);
     if (!entry) return jsonErr(c, 400, HFI_ERROR_CODES.VALIDATION_ERROR, '课程不存在');
     const language = parsed.data.courseLanguage ?? (/\p{Script=Han}/u.test(last.content) ? 'zh' : 'en');
     const { guidance, references } = courseContext(entry, language);
     instructions.push(guidance, 'Answer in the language of the question unless asked otherwise.');
-    messages[messages.length - 1] = { ...last, content: references + 'Student request:\n' + last.content };
+    if (references) messages[messages.length - 1] = { ...last, content: references + 'Student request:\n' + last.content };
+    else materialsReply = missingMaterialsReply(last.content);
   }
   for (const message of parsed.data.messages) {
     if (message.role === 'system') instructions.push(message.content);
@@ -117,7 +119,7 @@ playgroundRouter.post('/playground/chat', requireAuth, async (c) => {
     });
     await saveStore();
   }
-  const direct = policy.refusal ?? identityReply(last.content);
+  const direct = policy.refusal ?? materialsReply ?? identityReply(last.content);
   if (direct) {
     // The web client also accepts a complete JSON response for streaming requests.
     c.header('Cache-Control', 'private, no-store');

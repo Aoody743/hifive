@@ -4,7 +4,7 @@ import { courses } from '@hfi/shared';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { ArrowRight02Icon, BookOpen01Icon, Calculator01Icon, ChartLineData01Icon, ChatGptIcon, ClaudeIcon, DeepseekIcon, File02Icon, CodeSquareIcon, Atom01Icon, Globe02Icon } from '@hugeicons/core-free-icons';
 import { CourseDirectory, CourseIcon } from '@/components/ui/CourseDirectory';
-import { courseDocument } from '@/lib/courseLibrary';
+import { CourseMaterialsEmpty } from '@/components/ui/CourseMaterialsEmpty';
 import { courseName } from '@/components/ui/CourseSelect';
 import '@fontsource/caveat/latin-600.css';
 import { HfiLogo } from '@/components/ui/HfiLogo';
@@ -28,8 +28,8 @@ function CampusFeatures() {
   const ap = courses.filter(c => c.group === 'ap').length;
   return <section className="campus-feature">
     <h2>{en ? <><em>{courses.length}</em> courses at HFI</> : <>覆盖 <em>{courses.length}</em> 门 HFI 课程</>}</h2>
-    <p>{en ? `${ap} AP courses and ${courses.length-ap} other courses. Each has a custom preset, plus notes and files from classmates.`
-      : `${ap} 门 AP，${courses.length-ap} 门其他课程。每门课都有定制预设，同学分享的笔记和资料也按课程归档。`}</p>
+    <p>{en ? `${ap} AP courses and ${courses.length-ap} other courses. Each course has its own teaching prompt.`
+      : `${ap} 门 AP，${courses.length-ap} 门其他课程。每门课都有独立的教学提示词。`}</p>
     <div className="campus-columns">
       <CourseDirectory selected={selected} choose={select} />
       <div aria-live="polite" aria-atomic="true">
@@ -37,11 +37,11 @@ function CampusFeatures() {
         <h3><CourseIcon id={selected} />{courseName(selected)}</h3>
         <blockquote>{question}</blockquote>
         <div className="sample-response"><HfiLogo variant="mark" /><p>{answer}</p></div>
-        <a className="sample-file" href={courseDocument(selected, file.name)} target="_blank" rel="noopener noreferrer">
+        {file ? <a className="sample-file" href={file.source} target="_blank" rel="noopener noreferrer">
           <HugeiconsIcon icon={File02Icon} size={30} color="var(--blue)" aria-hidden />
-          <div><small>{en ? 'Course material on GitHub' : 'GitHub 课程资料'}</small>{file.title}</div>
+          <div><small>{file.publisher}</small>{file.title}</div>
           <HugeiconsIcon icon={ArrowRight02Icon} size={18} aria-hidden />
-        </a>
+        </a> : <CourseMaterialsEmpty id={selected} />}
         </div>
       </div>
     </div>

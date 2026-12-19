@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react';
-import Markdown from 'react-markdown';
+import Markdown, { type Components } from 'react-markdown';
 import { courseSubjects, matchesCourse, type CourseFile, type CoursePreset } from '@hfi/shared';
 import { useQuery } from '@tanstack/react-query';
 import { Popover, PopoverClose, PopoverContent, PopoverTitle, PopoverTrigger } from '@ui-sdk/react/popover';
@@ -14,6 +14,7 @@ import { courseFolder, courseLibrary } from '@/lib/courseLibrary';
 import { inPlan } from '@/lib/coursePlan';
 import { usePreferences } from '@/lib/preferences';
 import { GradeTabs, SearchField, type Year } from './CourseBrowser';
+import { CourseMaterialsEmpty } from './CourseMaterialsEmpty';
 import { CourseMark } from './CourseMark';
 import { byId, catalog, courseName, inScope } from './CourseSelect';
 import { StudyDialog } from './StudyDialog';
@@ -74,7 +75,7 @@ export function CoursePicker({ selected, choose, close, ongoing }: {
 function Material({ file, id }: { file: CourseFile; id: string }) {
   const en = useLanguage() === 'en';
   const body = file.content.slice(file.content.indexOf('\n') + 1).trim();
-  return <details className="preset-file">
+  return <details className="preset-file" data-path={'files/' + file.name}>
     <summary>
       <HugeiconsIcon icon={File02Icon} size={18} aria-hidden />{file.title}
       <HugeiconsIcon icon={ArrowDown01Icon} size={16} aria-hidden />
@@ -82,10 +83,42 @@ function Material({ file, id }: { file: CourseFile; id: string }) {
     {file.name.endsWith('.md')
       ? <Markdown skipHtml disallowedElements={['a', 'img']} unwrapDisallowed>{body}</Markdown>
       : <pre>{body}</pre>}
+    <a className="material-source" href={file.source} target="_blank" rel="noopener noreferrer">{file.publisher} ↗</a>
     <a download={id + '-' + file.name} href={'data:text/plain;charset=utf-8,' + encodeURIComponent(file.content + '\n')}>
       {en ? 'Download' : '下载'} {file.name}
     </a>
   </details>;
+}
+
+const guidanceComponents: Components = {
+  h2: ({ children }) => <h4>{children}</h4>,
+  a: ({ href, children }) => href?.startsWith('files/') ?
+    <button type="button" className="file-reference" onClick={event => {
+      const panel = event.currentTarget.closest('.preset-content');
+      const file = Array.from(panel?.querySelectorAll<HTMLDetailsElement>('.preset-file') ?? [])
+        .find(el => el.dataset.path === href);
+      if (!file) return;
+      file.open = true;
+      file.querySelector('summary')?.focus({ preventScroll: true });
+      file.scrollIntoView({ block: 'nearest' });
+    }}>{children}</button> : <>{children}</>,
+};
+
+function CourseGuidance({ text }: { text: string }) {
+  const en = useLanguage() === 'en';
+  const sections = text.split(/\n(?=## )/);
+  const summary = sections.shift()!.replace(/^## (教学方式|Teaching approach)\n+/, '');
+  const render = (source: string) =>
+    <Markdown skipHtml disallowedElements={['img']} components={guidanceComponents}>{source}</Markdown>;
+  return <div className="course-guidance">
+    <div className="preset-text">{render(summary)}</div>
+    {!!sections.length && <details>
+      <summary>{en ? 'Community prompt' : '查看社区提示词'}
+        <HugeiconsIcon icon={ArrowDown01Icon} size={15} aria-hidden />
+      </summary>
+      {render(sections.join('\n'))}
+    </details>}
+  </div>;
 }
 
 function Preset({ id, close, practice, busy }: {
@@ -101,20 +134,20 @@ function Preset({ id, close, practice, busy }: {
       `/api/v1/playground/courses/${encodeURIComponent(id)}`, { signal, cache: 'no-store' },
     )).data,
   });
+  const files = preset.data?.files?.filter(file => (!file.language || file.language === language) && file.source && file.publisher);
   return <StudyDialog className="preset-dialog" title={en ? 'Course preset' : '课程预设'} close={close}>
     <div className="preset-content">
       <div className="preset-heading">
         <CourseMark course={course} size={28} />
         <div><h3>{courseName(id)}</h3><span>{course.grades.join(' · ')}</span></div>
       </div>
-      {preset.data ? <p className="preset-text">{en ? preset.data.en : preset.data.zh}</p>
+      {preset.data ? <CourseGuidance text={preset.data[language]} />
         : preset.isFetching ? <p role="status">{t('正在加载…')}</p>
         : <button onClick={() => void preset.refetch()}>{en ? 'Could not load preset. Retry' : '预设加载失败，点击重试'}</button>}
-      {preset.data?.files && <>
-        <h4>{en ? 'Course references' : '课程参考资料'}</h4>
-        {preset.data.files.filter(file => !file.language || file.language === language)
-          .map(file => <Material key={file.name} id={id} file={file} />)}
-      </>}
+      {preset.data && (files?.length ? <>
+        <h4>{en ? 'Official materials' : '官方资料'}</h4>
+        {files.map(file => <Material key={file.name} id={id} file={file} />)}
+      </> : <CourseMaterialsEmpty id={id} />)}
       <h4>{en ? 'Practice question' : '练一题'}</h4>
       <button className="practice-prompt" disabled={busy} onClick={() => { close(); practice(sample); }}>
         {sample}<HugeiconsIcon icon={ArrowRight02Icon} size={18} />
@@ -124,7 +157,7 @@ function Preset({ id, close, practice, busy }: {
         <HugeiconsIcon icon={ArrowRight02Icon} size={17} />
       </button>
       <a className="contribute-course" href={courseFolder(id)} target="_blank" rel="noopener noreferrer">
-        {en ? 'Edit this course on GitHub' : '在 GitHub 上完善本课'}
+        {en ? 'Contribute on GitHub' : '在 GitHub 上完善本课'}
       </a>
     </div>
   </StudyDialog>;
