@@ -103,7 +103,8 @@
 }
 .shell-recents {
   --recent-height: 36px;
-  flex: 1 1 0; min-height: 0; overflow: clip; margin-top: 17px;
+  flex: 1 1 0; min-height: 0; margin-top: 17px;
+  overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
 }
 .shell-recents[data-populated=true] { padding-top: 15px; border-top: 1px solid var(--border); }
 .shell-recents button {

@@ -479,7 +479,7 @@ export function PlaygroundPage({ active, diagnostics, ref, onSession, history }:
   return (
     <div className="relative flex h-full min-h-0 flex-col">
       <div className={`min-h-0 min-w-0 flex-1 ${diagnostics ? '' : 'chat-stage study-workspace'}`}>
-    <section className={`mx-auto flex h-full max-w-[var(--composer-width)] flex-col gap-4 ${diagnostics ? empty ? 'justify-center [@media(min-height:680px)]:pb-[8dvh]' : '' : empty ? 'study-start' : 'study-chat'}`}>
+    <section className={`flex h-full flex-col gap-4 ${diagnostics ? `mx-auto max-w-[var(--composer-width)] ${empty ? 'justify-center [@media(min-height:680px)]:pb-[8dvh]' : ''}` : empty ? 'study-start' : 'study-chat'}`}>
       {!diagnostics && empty && <h1 className="study-heading" data-glass-skip="">
         {course ? <CourseMark course={course} size={32} /> : <HfiLogo variant="mark" size="lg" />}
         {course ? courseName(courseId) : t('今天想聊点什么？')}
@@ -494,7 +494,8 @@ export function PlaygroundPage({ active, diagnostics, ref, onSession, history }:
           {diagnostics && <GlassButton className="self-end bg-stage text-foreground" material="tinted" disabled={running}
             icon={<HugeiconsIcon icon={PlusIcon} />}
             onClick={() => selectChat()}>{t("新对话")}</GlassButton>}
-          <div ref={transcript} role="log" aria-label={t("当前对话")} data-glass-skip="" className="chat-transcript min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-contain px-2 py-4">
+          <div ref={transcript} role="log" aria-label={t("当前对话")} data-glass-skip="" className={`chat-transcript min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 py-4 ${diagnostics ? 'space-y-6' : ''}`}>
+            <div className={diagnostics ? 'contents' : 'mx-auto flex max-w-[var(--composer-width)] flex-col gap-6'}>
             {messages.map(m => (
               <div key={m.id} className={`message-row ${m.role === 'user' ? 'user-row' : ''}`}>
               <div className={`message-body w-fit whitespace-pre-wrap text-body wrap-anywhere ${
@@ -527,10 +528,11 @@ export function PlaygroundPage({ active, diagnostics, ref, onSession, history }:
               </div>}
               </div>
             ))}
+            </div>
           </div>
         </>
       )}
-      <div className={diagnostics ? 'contents' : 'composer-row'}>
+      <div className={diagnostics ? 'contents' : 'composer-row mx-auto w-full max-w-[var(--composer-width)]'}>
       <div data-glass-host=""
         className={`chat-composer relative isolate rounded-[28px] border border-border bg-surface shadow-sm focus-within:border-[var(--border-strong)] ${diagnostics ? 'p-3' : 'demo-composer study-composer'}`}>
         <GlassLayer material="tinted" swell={false} pull={false}
