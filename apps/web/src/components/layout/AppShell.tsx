@@ -72,22 +72,8 @@ export function AppShell({ route, mobile, children, chats, session, open, showHi
   const general = en ? 'Free chat' : '自由对话';
   const current = route.startsWith('/routing/') ? '/routing' : route;
   const ops = admin && (route === '/playground' || adminPages.some((item) => item.value === current));
-  const library = useRef<HTMLDivElement>(null);
-  const [capacity, setCapacity] = useState(0);
-  useLayoutEffect(() => {
-    const list = library.current;
-    if (!list) return;
-    // Only render whole rows. Older chats stay accessible through search.
-    const observer = new ResizeObserver(([entry]) => {
-      const row = parseFloat(getComputedStyle(list).getPropertyValue('--recent-height'));
-      setCapacity(Math.floor(entry.contentRect.height / row));
-    });
-    observer.observe(list);
-    return () => observer.disconnect();
-  }, [ops, mobile, compact]);
   const [editingChat, setEditingChat] = useState<EditTarget>();
-  const recent = [...chats].sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.updated - a.updated)
-    .slice(0, capacity);
+  const recent = [...chats].sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.updated - a.updated);
   const activeChat = chats.find(c => c.id === session.id);
   const resume = session.resumable && (!chatting || !!activeChat) && !recent.some(c => c.id === session.id);
   const resumeTitle = activeChat?.title || courseName(session.courseId) || (en ? 'Draft' : '草稿');
@@ -138,12 +124,12 @@ export function AppShell({ route, mobile, children, chats, session, open, showHi
         {links}
         {!ops && mobile && search}
         {!ops && !mobile && <div className="shell-recents" inert={compact} data-populated={!!chats.length || resume}
-          ref={library} role="group" aria-label={t('对话记录')}>
-          {resume && capacity > 0 && <button title={resumeTitle} aria-current={chatting || undefined}
+          role="group" aria-label={t('对话记录')}>
+          {resume && <button title={resumeTitle} aria-current={chatting || undefined}
             onClick={() => navigate('/chat')}>
             <bdi className="truncate">{resumeTitle}</bdi>
           </button>}
-          {recent.slice(0, Math.max(0, capacity - Number(resume))).map(item =>
+          {recent.map(item =>
             <RecentChat key={item.id} chat={item} current={chatting && session.id === item.id}
               disabled={session.busy && item.id !== session.id} busy={session.busy} edit={setEditingChat}
               open={() => item.id === session.id ? navigate('/chat') : open(item.courseId ?? '', item)} />
