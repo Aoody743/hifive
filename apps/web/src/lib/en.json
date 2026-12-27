@@ -618,5 +618,7 @@
   "账本备注": "Note",
   "入账中...": "Applying…",
   "已完成": "Done",
-  "滑动确认调额 {0}{1} USD": "Slide to apply {0}{1} USD"
+  "滑动确认调额 {0}{1} USD": "Slide to apply {0}{1} USD",
+  "登录后，笔记会自动保存，对话与所选课程关联，下次进入可以继续。": "Sign in to keep your notes saved and link chats to your courses, so you can pick up where you left off.",
+  "个人选课、对话和笔记不会同步到 GitHub，课程文件与同学发布的笔记分开保存。": "Your course selections, chats, and notes are never synced to GitHub. Course files are kept separate from notes shared by classmates."
 }

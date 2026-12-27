@@ -41,6 +41,17 @@
 .auth-page input::placeholder { color: var(--muted-foreground); }
 .auth-link { color: var(--status-info); font-size: 14px; min-height: 40px; cursor: pointer; }
 .auth-link:hover { text-decoration: underline; }
+.auth-notes {
+  margin-top: 28px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--muted-foreground);
+  font-size: 13px;
+  line-height: 1.6;
+}
 @media (max-width: 790px) {
   .guest-tools { padding-block: 10px; }
   .auth-page main { padding-bottom: 76px; }

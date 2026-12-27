@@ -287,6 +287,10 @@ export function LoginPage() {
             {mode === 'login' && <button type="button" className="auth-link self-center" onClick={() => switchMode('reset')}>{t('忘记密码')}</button>}
           </fieldset>
         </form>
+        {mode !== 'reset' && <div className="auth-notes">
+          <p>{t("登录后，笔记会自动保存，对话与所选课程关联，下次进入可以继续。")}</p>
+          <p>{t("个人选课、对话和笔记不会同步到 GitHub，课程文件与同学发布的笔记分开保存。")}</p>
+        </div>}
       </main>
 
       <GlassToaster />
