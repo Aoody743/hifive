@@ -8,7 +8,7 @@ test('a title uses a bounded exchange without the original chat session', async 
     body = JSON.parse(options.body);
     return Response.json({ choices: [{ message: { content: '标题：“动量守恒与碰撞分析”' } }] });
   });
-  const title = await summarizeChat('test', null, '请解释碰撞', '动量'.repeat(900));
+  const title = await summarizeChat('test', '请解释碰撞', '动量'.repeat(900));
   assert.equal(title, '动量守恒与碰撞分析');
   assert.equal(body.sessionId, undefined);
   assert.equal(body.messages.length, 2);
@@ -23,5 +23,20 @@ test('unusable summaries leave the saved fallback title intact', async t => {
     if (!replies.length) throw new Error('offline');
     return Response.json({ choices: [{ message: { content: replies.shift() } }] });
   });
-  for (let i = 0; i < 4; i++) assert.equal(await summarizeChat('test', null, 'q', 'a'), undefined);
+  for (let i = 0; i < 4; i++) assert.equal(await summarizeChat('test', 'q', 'a'), undefined);
+});
+
+test('title generation refreshes an expired access token before giving up', async t => {
+  let refreshed = false;
+  t.mock.method(globalThis, 'fetch', async (url) => {
+    if (String(url).endsWith('/api/v1/auth/refresh')) {
+      refreshed = true;
+      return Response.json({ ok: true, data: { accessToken: 'fresh-token' } });
+    }
+    if (!refreshed) return Response.json({ ok: false }, { status: 401 });
+    return Response.json({ choices: [{ message: { content: '碰撞分析' } }] });
+  });
+  const title = await summarizeChat('test', '请解释碰撞', '动量守恒');
+  assert.equal(refreshed, true);
+  assert.equal(title, '碰撞分析');
 });
