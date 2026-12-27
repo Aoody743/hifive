@@ -1,12 +1,12 @@
-import { apiOrigin } from '../lib/apiOrigin.ts';
+import { authenticatedFetch } from './http.ts';
 import { readChatReply } from './chatReply.ts';
 
-export async function summarizeChat(model: string, token: string | null, question: string, reply: string) {
+export async function summarizeChat(model: string, question: string, reply: string, account: string) {
   const signal = AbortSignal.timeout(20000);
   try {
-    const response = await fetch(apiOrigin + '/api/v1/playground/chat', {
-      method: 'POST', credentials: 'include', signal,
-      headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) },
+    const response = await authenticatedFetch('/api/v1/playground/chat', {
+      method: 'POST', signal,
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         model, stream: false, reasoningEffort: 'off',
         messages: [
@@ -14,7 +14,7 @@ export async function summarizeChat(model: string, token: string | null, questio
           { role: 'user', content: JSON.stringify({ question: question.slice(0, 800), answer: reply.slice(0, 800) }) },
         ],
       }),
-    });
+    }, true, account);
     if (!response.ok) return;
     let incomplete = false;
     const raw = await readChatReply(response, signal, () => {}, () => { incomplete = true; });

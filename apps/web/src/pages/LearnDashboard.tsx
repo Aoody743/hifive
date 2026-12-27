@@ -1,4 +1,3 @@
-import { apiOrigin } from '../lib/apiOrigin.ts';
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { HugeiconsIcon } from '@hugeicons/react';
@@ -9,7 +8,7 @@ import type { Course } from '@hfi/shared';
 import { defaultChat, type CatalogModel } from '@/components/ui/ReplyTierSlider';
 import { CourseMark } from '@/components/ui/CourseMark';
 import { HandStatus } from '@/components/ui/HandStatus';
-import { apiRequest, getStoredToken, tokenMatchesAccount } from '@/lib/api';
+import { apiRequest, authenticatedFetch, getStoredToken, tokenMatchesAccount } from '@/lib/api';
 import { useAuthStore } from '@/lib/auth';
 import type { Chat } from '@/lib/chatHistory';
 import { readChatReply } from '@/lib/chatReply';
@@ -69,14 +68,14 @@ function useStudyGeneration<T>(
       if (!tier) throw new Error(t('暂时没有可用的助手，请稍后再试。'));
       const token = getStoredToken();
       if (!tokenMatchesAccount(token, user)) throw new Error(t('登录已过期，请重新登录。'));
-      const response = await fetch(apiOrigin + '/api/v1/playground/chat', {
-        method: 'POST', signal, credentials: 'include',
-        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      const response = await authenticatedFetch('/api/v1/playground/chat', {
+        method: 'POST', signal,
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           model: tier.model.publicModelId, reasoningEffort: tier.effort, stream: false,
           messages: messages(),
         }),
-      });
+      }, true, user);
       if (!response.ok) throw new Error(t('暂时无法回复，请稍后再试。'));
       const text = await readChatReply(response, signal, () => {}, () => {
         throw new Error(t('没有收到回复，请再试一次。'));

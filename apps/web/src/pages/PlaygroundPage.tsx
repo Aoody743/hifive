@@ -1,4 +1,3 @@
-import { apiOrigin } from '../lib/apiOrigin.ts';
 import { t, useLanguage } from '@/lib/locale';
 import { PlatformSelect } from '@/components/ui/PlatformSelect';
 import { HandStatus } from '@/components/ui/HandStatus';
@@ -37,7 +36,7 @@ import {
 import { PlatformInput } from '@/components/ui/PlatformInput';
 import { HfiLogo } from '@/components/ui/HfiLogo';
 import { useAuthStore } from '@/lib/auth';
-import { apiRequest, getStoredToken, tokenMatchesAccount } from '@/lib/api';
+import { apiRequest, authenticatedFetch, getStoredToken, tokenMatchesAccount } from '@/lib/api';
 import { useTheme } from '@/lib/theme';
 import { summarizeChat } from '@/lib/chatTitle';
 import { readChatReply, type ReplyNotice } from '@/lib/chatReply';
@@ -381,13 +380,9 @@ export function PlaygroundPage({ active, diagnostics, ref, onSession, history }:
         reply = english ? 'I created your TOEFL-style Complete the Words practice.' : '已生成一份 TOEFL 风格的补全单词练习。';
         answer = { id: assistantId, role: 'assistant', content: reply, activity };
       } else {
-      const res = await fetch(apiOrigin + '/api/v1/playground/chat', {
+      const res = await authenticatedFetch('/api/v1/playground/chat', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           model: selected,
           courseId: !diagnostics && courseId ? courseId : undefined,
@@ -398,7 +393,7 @@ export function PlaygroundPage({ active, diagnostics, ref, onSession, history }:
           sessionId: stickySession ? sessionId : undefined,
         }),
         signal: ctrl.signal,
-      });
+      }, true, user?.id);
 
       const traceId = res.headers.get('x-hfi-trace-id') || '';
       const resolvedModel = res.headers.get('x-hfi-resolved-model') || selected;
@@ -444,8 +439,8 @@ export function PlaygroundPage({ active, diagnostics, ref, onSession, history }:
           updated: Date.now(),
           messages: [...messages, userMsg, answer],
         }, messages.at(-1)?.id);
-        if (saved === 'saved' && !messages.length && !answer.note && !answer.activity && !answer.notice) {
-          void summarizeChat(selected, token, text, reply).then(title => {
+        if (student && saved === 'saved' && !messages.length && !answer.note && !answer.activity && !answer.notice) {
+          void summarizeChat(selected, text, reply, student).then(title => {
             if (title) void history.saveSummary(sessionId, title);
           });
         }
