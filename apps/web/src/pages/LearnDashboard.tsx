@@ -75,7 +75,7 @@ function useStudyGeneration<T>(
           model: tier.model.publicModelId, reasoningEffort: tier.effort, stream: false,
           messages: messages(),
         }),
-      });
+      }, true, user);
       if (!response.ok) throw new Error(t('暂时无法回复，请稍后再试。'));
       const text = await readChatReply(response, signal, () => {}, () => {
         throw new Error(t('没有收到回复，请再试一次。'));

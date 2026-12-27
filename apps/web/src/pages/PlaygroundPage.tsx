@@ -393,7 +393,7 @@ export function PlaygroundPage({ active, diagnostics, ref, onSession, history }:
           sessionId: stickySession ? sessionId : undefined,
         }),
         signal: ctrl.signal,
-      });
+      }, true, user?.id);
 
       const traceId = res.headers.get('x-hfi-trace-id') || '';
       const resolvedModel = res.headers.get('x-hfi-resolved-model') || selected;
@@ -439,8 +439,8 @@ export function PlaygroundPage({ active, diagnostics, ref, onSession, history }:
           updated: Date.now(),
           messages: [...messages, userMsg, answer],
         }, messages.at(-1)?.id);
-        if (saved === 'saved' && !messages.length && !answer.note && !answer.activity && !answer.notice) {
-          void summarizeChat(selected, text, reply).then(title => {
+        if (student && saved === 'saved' && !messages.length && !answer.note && !answer.activity && !answer.notice) {
+          void summarizeChat(selected, text, reply, student).then(title => {
             if (title) void history.saveSummary(sessionId, title);
           });
         }
