@@ -50,6 +50,7 @@
 .note-attachment { margin-top: 5px; white-space: nowrap; gap: 8px; }
 .note-attachment svg { width: 20px; height: 20px; }
 .note-attachment bdi { color: var(--foreground); }
+.note-author { flex: none; max-width: 38%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .note-item .note-button { color: var(--muted-foreground); background: var(--muted); width: 40px; padding: 0; }
 .note-item .note-button:hover { color: var(--status-info); background: var(--selection); }
 .notes-empty {

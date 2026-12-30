@@ -34,6 +34,7 @@ export type StudyNote = {
   body: string;
   createdAt: string;
   mine: boolean;
+  author?: string;
   file?: { name: string; size: number };
 };
 
@@ -46,7 +47,7 @@ const copy = {
     downloadError: '下载失败，请稍后重试。', missing: '文件已不存在。',
     tooLong: '请把文件名缩短到 255 个字符以内。', badFormat: '不支持这种文件格式。', noData: '无法分享空文件。',
     oneFile: '每次只能分享一个文件。', invalidName: '请移除文件名中的特殊字符。', uploadError: '请检查文件内容与格式，或重新选择文件。',
-    filePrivacy: '所有登录用户都能下载原文件。分享前请检查文件名和内容，移除私人信息。',
+    filePrivacy: '所有登录用户都能下载原文件，文件旁会标注 (By 用户名)。分享前请检查文件名和内容，移除私人信息。',
     close: '关闭', cancel: '取消', remove: '撤下', confirm: '确认撤下',
     warning: '撤下后，其他人将无法再访问这份资料。', removed: '资料已撤下',
     removeError: '未能撤下资料，请重试。', title: '标题', course: '课程',
@@ -60,7 +61,7 @@ const copy = {
     downloadError: 'Download failed. Please try again.', missing: 'This file is no longer available.',
     tooLong: 'Shorten the filename to 255 characters or fewer.', badFormat: 'Unsupported file format.', noData: 'This file is empty.',
     oneFile: 'Share one file at a time.', invalidName: 'Remove special characters from the filename.', uploadError: 'Check the file content and format, or choose another file.',
-    filePrivacy: 'Anyone signed in can download the original file. Remove personal information from the filename and contents before sharing.',
+    filePrivacy: 'Anyone signed in can download the original file, and your username appears next to it as (By username). Remove personal information from the filename and contents before sharing.',
     close: 'Close', cancel: 'Cancel', remove: 'Remove', confirm: 'Confirm removal',
     warning: 'Others will lose access to this item.', removed: 'Removed from Community',
     removeError: 'Couldn’t remove this item. Please try again.', title: 'Title', course: 'Course',
@@ -281,6 +282,7 @@ function NoteReader({ note, onAsk, onClose }: { note: StudyNote; onAsk: Ask; onC
     <StudyDialog className={`note-dialog ${previewFormat ? 'note-binary-reader' : ''}`} title={<QuestionText text={note.title} />}
       expandable busy={remove.isPending} close={onClose}>
       <p className="-mt-2 text-ui text-[var(--status-info)]">{courseName(note.courseId)}</p>
+      {!note.file && note.author && <p className="-mt-2 text-ui text-muted-foreground">(By {note.author})</p>}
       {confirm ? (
         <>
           <p role="alert" className="text-body-sm">{remove.isError ? text.removeError : text.warning}</p>
@@ -293,6 +295,7 @@ function NoteReader({ note, onAsk, onClose }: { note: StudyNote; onAsk: Ask; onC
         <>
           {note.file && <div className="flex items-center gap-3 text-body-sm">
             <FileIcon file={note.file} /><bdi>{note.file.name}</bdi><span className="shrink-0 text-muted-foreground">{fileSize(note.file.size)}</span>
+            {note.author && <span className="note-author shrink-0">(By {note.author})</span>}
           </div>}
           {previewFormat && <div className="note-reading document-reading">
             {filePreview.isFetching ? <div className="document-preview-state" role="status">{text.loading}</div>
@@ -444,10 +447,12 @@ export function NotesPage({ onAsk, initialCourseId = '', grade }: {
                       <span>{courseName(note.courseId)}</span>
                       {note.mine && !mine && <span>{text.mineTag}</span>}
                       <time dateTime={note.createdAt}>{date.format(new Date(note.createdAt))}</time>
+                      {!note.file && note.author && <span className="note-author">(By {note.author})</span>}
                     </span>
                     {note.body && <NoteExcerpt body={note.body} />}
                     {note.file && <span className="note-attachment">
                       <FileIcon file={note.file} /><bdi className="truncate">{note.file.name}</bdi>{fileSize(note.file.size)}
+                      {note.author && <span className="note-author">(By {note.author})</span>}
                     </span>}
                   </button>
                   {note.file ? <Download note={note} compact /> : <button className="note-button note-ask"

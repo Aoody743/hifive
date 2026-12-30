@@ -74,7 +74,7 @@ test('class notes are private to signed-in members, anonymous, searchable and re
   }
   const first = await author('', 'POST', { ...note, userId: peer.id }, 201);
   assert.ok(first.id && Number.isFinite(Date.parse(first.createdAt)));
-  assert.deepEqual(first, { ...note, id: first.id, createdAt: first.createdAt, mine: true });
+  assert.deepEqual(first, { ...note, id: first.id, createdAt: first.createdAt, mine: true, author: owner.username });
   assert.deepEqual(await author('', 'POST', note), first);
   await guest('/' + first.id, 'GET', undefined, 401);
   assert.deepEqual(await reader('/' + first.id), { ...first, mine: false });
@@ -227,6 +227,13 @@ test('attached files stay encrypted outside the snapshot and are available only 
   await loadStore();
   const listed = await app.request(root + '?q=testsheet', { headers: reader });
   assert.deepEqual((await listed.json()).data, { items: [{ ...note, mine: false }], total: 1 });
+  assert.equal(note.author, owner.username);
+  const byAuthor = await app.request(root + '?q=' + encodeURIComponent(owner.username), { headers: reader });
+  const byAuthorData = (await byAuthor.json()).data;
+  assert.ok(byAuthorData.items.some(item => item.id === note.id));
+  assert.ok(byAuthorData.items.every(item => item.author === owner.username));
+  const noAuthor = await app.request(root + '?q=hfi_admin', { headers: author });
+  assert.equal((await noAuthor.json()).data.total, 0);
   const path = root + '/' + note.id;
   assert.equal((await app.request(path + '/file')).status, 401);
   const download = await app.request(path + '/file', { headers: reader });

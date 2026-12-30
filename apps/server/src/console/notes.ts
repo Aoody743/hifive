@@ -42,7 +42,8 @@ const legacyLanguage = {
 };
 
 function visibleNote({ id, courseId, title, body, file, createdAt, userId }: NoteRecord, viewer: string) {
-  return { id, courseId, title, body, file, createdAt, mine: userId === viewer };
+  const author = store.users.find(u => u.id === userId)?.username ?? '';
+  return { id, courseId, title, body, file, createdAt, mine: userId === viewer, author };
 }
 
 notesRouter.get('/notes', requireAuth, c => {
@@ -62,7 +63,8 @@ notesRouter.get('/notes', requireAuth, c => {
     if (mine === '1' && note.userId !== userId) continue;
     if (kind && kind !== (note.file ? 'file' : 'note')) continue;
     if (q && !(matchingIds && matchingIds.has(id)) && !note.title.toLowerCase().includes(q)
-      && !note.body.toLowerCase().includes(q) && !note.file?.name.toLowerCase().includes(q)) continue;
+      && !note.body.toLowerCase().includes(q) && !note.file?.name.toLowerCase().includes(q)
+      && !store.users.find(u => u.id === note.userId)?.username.toLowerCase().includes(q)) continue;
 
     // Keep sibling counts visible when narrowing down to a subject or a course.
     if (facets === '1') {
