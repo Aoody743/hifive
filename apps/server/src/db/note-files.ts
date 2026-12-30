@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { sql } from 'drizzle-orm';
 import { env } from '../config/env.js';
 import { createByteEncryptor, decryptBytes, encryptBytes } from '../security/crypto.js';
+import { decodeAttachment } from './relay.js';
 import { getPostgresDb } from './index.js';
 
 // Attachments never enter the mutable console snapshot. Only server-issued note IDs address blobs.
@@ -118,7 +119,7 @@ export async function readNoteFile(id: string, size: number) {
     if (!postgres) return;
     const result = await getPostgresDb()!.execute(sql`SELECT payload FROM hfi_note_files WHERE note_id = ${id}`);
     const payload = result.rows[0]?.payload as Buffer | undefined;
-    return payload && new Uint8Array(decryptBytes(payload, `note:${id}`));
+    return payload && new Uint8Array(decodeAttachment(payload, id));
   }
   let position = 0;
   async function exact(length: number) {

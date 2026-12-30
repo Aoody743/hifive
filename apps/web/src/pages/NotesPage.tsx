@@ -23,6 +23,7 @@ import { parseScene, parseWidget } from '@/lib/scene';
 import { mathParts } from '@/lib/chatMath';
 import { useLanguage } from '@/lib/locale';
 import { MarkdownDownload, NoteEditor } from './ChatNoteFile';
+import { relayUpload } from '@/lib/relayUpload';
 import { authenticatedFetch } from '@/lib/api';
 import { acceptedTextFiles, readTextAttachment } from '@/lib/chatAttachment';
 import './notes.css';
@@ -124,10 +125,17 @@ function ShareFile({ initialCourseId = '', options, onClose }: {
   const [fileError, setFileError] = useState('');
   const [dragging, setDragging] = useState(false);
   const publish = useMutation({
-    mutationFn: () => {
+    mutationFn: async () => {
       const fields = { courseId, title: title.trim(), body: body.trim() };
       if (!file) throw new Error(text.noData);
       if (!tokenMatchesAccount(getStoredToken(), userId)) throw new Error('session');
+      const staged = await relayUpload(file, userId);
+      if (!tokenMatchesAccount(getStoredToken(), userId)) throw new Error('session');
+      if (staged) {
+        // An ambiguous publish response must never cause a second upload.
+        return apiRequest('/api/v1/notes/finish', { method:'POST',
+          body: JSON.stringify({ ...staged, ...fields, showAuthor:true, name:file.name, size:file.size }) });
+      }
       const form = new FormData();
       form.set('showAuthor', 'true');
       for (const [key, value] of Object.entries(fields)) form.set(key, value);

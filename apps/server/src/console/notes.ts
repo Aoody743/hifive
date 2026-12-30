@@ -8,6 +8,7 @@ import { z } from 'zod';
 import { legacyCourses, migrateCourseId, courses, courseSubjects, grades, HFI_ERROR_CODES, matchesCourse } from '@hfi/shared';
 import { type NoteRecord, store } from '../db/store.js';
 import { AttachmentTooLarge, putNoteFile, readNoteFile, removeNoteFile } from '../db/note-files.js';
+import { issueTicket, acceptAttachment } from '../db/relay.js';
 import { saveStore } from '../db/persistence.js';
 import { type AuthContextVariables, jsonErr, jsonOk, recordAudit, requireAuth } from './middleware.js';
 
@@ -143,6 +144,37 @@ async function receiveFile(id: string, request: Request) {
   if (storageError instanceof AttachmentTooLarge) return storageError;
   if (storageError) throw storageError;
 }
+
+const uploadSize = z.number().int().min(1).max(50 * 1024 * 1024);
+const hexSecret = z.string().regex(/^[a-f0-9]{64}$/);
+const finishSchema = noteSchema.extend({
+  body: z.string().trim().max(6000), id: z.string().uuid(), name: fileName,
+  size: uploadSize, key: hexSecret, digest: hexSecret,
+});
+
+notesRouter.post('/notes/ticket', requireAuth, jsonLimit, async c => {
+  const request = z.object({ size: uploadSize }).safeParse(await c.req.json().catch(() => null));
+  if (!request.success) return jsonErr(c,400,HFI_ERROR_CODES.VALIDATION_ERROR,'无效的文件大小');
+  c.header('Cache-Control','no-store');
+  return jsonOk(c, await issueTicket(c.get('user').id, request.data.size) ?? null);
+});
+
+notesRouter.post('/notes/finish', requireAuth, jsonLimit, async c => {
+  const input = finishSchema.safeParse(await c.req.json().catch(() => null));
+  if (!input.success) return jsonErr(c,400,HFI_ERROR_CODES.VALIDATION_ERROR,'请检查文件或课程信息');
+  const { id, name, size, key, digest, showAuthor, ...fields } = input.data;
+  const user = c.get('user');
+  const existing = store.notes.find(n => n.id === id && n.userId === user.id);
+  if (existing) return jsonOk(c, visibleNote(existing, user.id));
+  if (!await acceptAttachment(user.id,id,size,key,digest)) {
+    return jsonErr(c,409,HFI_ERROR_CODES.VALIDATION_ERROR,'上传过期或文件校验失败，请重试');
+  }
+  const note = { ...fields, id, userId:user.id, createdAt:new Date().toISOString(),
+    file:{name,size}, author:showAuthor ? user.username : undefined };
+  store.notes.unshift(note);
+  recordAudit(c,user,'note.create','note',id);
+  return jsonOk(c,visibleNote(note,user.id),undefined,201);
+});
 
 notesRouter.post('/notes', requireAuth, (c, next) =>
   c.req.header('content-type')?.toLowerCase().startsWith('multipart/form-data') ? next() : jsonLimit(c, next), async c => {
