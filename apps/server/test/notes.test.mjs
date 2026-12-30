@@ -47,7 +47,7 @@ test('HiFive upgrades legacy defaults without renaming custom settings or model 
   assert.equal(store.smtpConfig.fromName, 'HiFive');
 });
 
-test('class notes are private to signed-in members, anonymous, searchable and removable by owner or admin', async () => {
+test('class notes are private to signed-in members, searchable and removable by owner or admin', async () => {
   await loadStore();
   const app = createApp();
   const [admin, owner] = store.users;
@@ -75,13 +75,19 @@ test('class notes are private to signed-in members, anonymous, searchable and re
   const first = await author('', 'POST', { ...note, userId: peer.id }, 201);
   assert.ok(first.id && Number.isFinite(Date.parse(first.createdAt)));
   assert.deepEqual(first, { ...note, id: first.id, createdAt: first.createdAt, mine: true });
-  assert.deepEqual(await author('', 'POST', note), first);
+  // Retrying a legacy post after upgrading must not change its attribution.
+  assert.deepEqual(await author('', 'POST', { ...note, showAuthor: true }), first);
   await guest('/' + first.id, 'GET', undefined, 401);
   assert.deepEqual(await reader('/' + first.id), { ...first, mine: false });
-  const second = await reader('', 'POST', { ...note, courseId: courses[1].id, title: 'Quiz' }, 201);
+  const second = await reader('', 'POST', {
+    ...note, courseId: courses[1].id, title: 'Quiz', showAuthor: true, userId: owner.id, author: owner.username,
+  }, 201);
+  assert.equal(second.author, peer.username);
   store.notes = [];
   await loadStore();
   assert.deepEqual(await reader(`?courseId=${note.courseId}&q=SUPPLY`), { items: [{ ...first, mine: false }], total: 1 });
+  assert.equal((await reader('?q=' + encodeURIComponent(owner.username))).total, 0);
+  assert.deepEqual(await author('?q=PEER'), { items: [{ ...second, mine: false }], total: 1 });
   assert.deepEqual(await reader('?mine=1&q=quiz'), { items: [second], total: 1 });
   await reader('/' + first.id, 'DELETE', undefined, 403);
   await moderator('/' + second.id, 'DELETE');
@@ -199,10 +205,12 @@ test('attached files stay encrypted outside the snapshot and are available only 
   const author = await headersFor(owner);
   const root = '/api/v1/notes';
   const limit = 10 * 1024 * 1024;
-  function upload(name, content, headers = author, duplicate = false) {
+  function upload(name, content, headers = author, duplicate = false, showAuthor = true) {
     const body = new FormData();
     body.set('courseId', 'ap-calculus-bc');
     body.set('title', 'Integration');
+    body.set('body', '');
+    if (showAuthor) body.set('showAuthor', 'true');
     body.set('file', new Blob([content]), name);
     if (duplicate) body.append('file', new Blob([content]), name);
     return app.request(root, { method: 'POST', headers, body });
@@ -212,6 +220,10 @@ test('attached files stay encrypted outside the snapshot and are available only 
   assert.equal((await upload('review.txt', '')).status, 400);
   assert.equal((await upload('review.txt', 'test', author, true)).status, 400);
 
+  const legacy = await upload('old.txt', 'old', author, false, false);
+  assert.equal(legacy.status, 201);
+  const oldFile = (await legacy.json()).data;
+  assert.equal(oldFile.author, undefined);
   const name = '微积分 TestSheet.PDF';
   const bytes = Buffer.alloc(limit + 65536, 0xff);
   bytes.write('%PDF-1.7\nSample course file content');
@@ -227,6 +239,14 @@ test('attached files stay encrypted outside the snapshot and are available only 
   await loadStore();
   const listed = await app.request(root + '?q=testsheet', { headers: reader });
   assert.deepEqual((await listed.json()).data, { items: [{ ...note, mine: false }], total: 1 });
+  assert.equal(note.author, owner.username);
+  const byAuthor = await app.request(root + '?q=' + encodeURIComponent(owner.username), { headers: reader });
+  const byAuthorData = (await byAuthor.json()).data;
+  assert.deepEqual(byAuthorData, { items: [{ ...note, mine: false }], total: 1 });
+  const oldDetails = await app.request(root + '/' + oldFile.id, { headers: reader });
+  assert.deepEqual((await oldDetails.json()).data, { ...oldFile, mine: false });
+  const noAuthor = await app.request(root + '?q=hfi_admin', { headers: author });
+  assert.equal((await noAuthor.json()).data.total, 0);
   const path = root + '/' + note.id;
   assert.equal((await app.request(path + '/file')).status, 401);
   const download = await app.request(path + '/file', { headers: reader });

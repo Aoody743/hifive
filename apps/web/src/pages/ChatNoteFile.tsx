@@ -116,7 +116,7 @@ export function NoteEditor({ userId, initial, close, save }: {
       // Never refresh the session into another account when publishing a private draft.
       if (!tokenMatchesAccount(getStoredToken(), userId)) throw new Error('session');
       const result = await apiRequest<{ id: string }>('/api/v1/notes', {
-        method: 'POST', body: JSON.stringify({ title: doc.title, body: doc.body, courseId }),
+        method: 'POST', body: JSON.stringify({ title: doc.title, body: doc.body, courseId, showAuthor: true }),
       }, false);
       client.setQueryData(['note-publication', userId, result.data.id], true);
       void client.invalidateQueries({ queryKey: ['notes', userId] });
@@ -176,7 +176,7 @@ export function NoteEditor({ userId, initial, close, save }: {
           : shared ? en ? 'Publish copy' : '发布副本' : en ? 'Publish' : '发布到广场'}
       </button>
     </div>
-    {!published && <p>{en ? 'All signed-in users can read published files. Remove private details first.'
-      : '发布后所有登录用户可见，请先移除个人信息。'}</p>}
+    {!published && <p>{en ? 'Anyone signed in can read this note, see your username and search by it. Remove private details before publishing.'
+      : '所有登录用户都能看到笔记和你的用户名，也能按用户名搜索。发布前请移除个人信息。'}</p>}
   </StudyDialog>;
 }

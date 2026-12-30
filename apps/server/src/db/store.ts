@@ -30,6 +30,8 @@ export interface UserRecord {
 export interface NoteRecord {
   id: string;
   userId: string;
+  // Absent on historical posts and clients that did not display the attribution notice.
+  author?: string;
   courseId: string;
   title: string;
   body: string;
