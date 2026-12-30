@@ -21,6 +21,7 @@ const byId = new Map(courses.map(c => [c.id, c]));
 const course = z.string().transform(id => migrateCourseId(id)).refine(id => byId.has(id));
 const noteSchema = z.object({
   courseId: course,
+  showAuthor: z.union([z.literal(true), z.literal('true')]).optional(),
   title: z.string().trim().min(1).max(80),
   body: z.string().trim().min(1).max(6000),
 });
@@ -41,8 +42,7 @@ const legacyLanguage = {
   grades: grades.filter(grade => courses.some(c => c.group === 'languages' && c.grades.includes(grade))),
 };
 
-function visibleNote({ id, courseId, title, body, file, createdAt, userId }: NoteRecord, viewer: string) {
-  const author = store.users.find(u => u.id === userId)?.username ?? '';
+function visibleNote({ id, courseId, title, body, file, createdAt, userId, author }: NoteRecord, viewer: string) {
   return { id, courseId, title, body, file, createdAt, mine: userId === viewer, author };
 }
 
@@ -64,7 +64,7 @@ notesRouter.get('/notes', requireAuth, c => {
     if (kind && kind !== (note.file ? 'file' : 'note')) continue;
     if (q && !(matchingIds && matchingIds.has(id)) && !note.title.toLowerCase().includes(q)
       && !note.body.toLowerCase().includes(q) && !note.file?.name.toLowerCase().includes(q)
-      && !store.users.find(u => u.id === note.userId)?.username.toLowerCase().includes(q)) continue;
+      && !note.author?.toLowerCase().includes(q)) continue;
 
     // Keep sibling counts visible when narrowing down to a subject or a course.
     if (facets === '1') {
@@ -113,12 +113,12 @@ async function receiveFile(id: string, request: Request) {
     const parser = busboy({
       headers: { 'content-type': request.headers.get('content-type')! },
       defParamCharset: 'utf8', preservePath: true,
-      limits: { files: 1, fields: 3, fieldSize: 32 * 1024 },
+      limits: { files: 1, fields: 4, fieldSize: 32 * 1024 },
     });
     parser.on('fieldsLimit', () => { valid = false; });
     parser.on('filesLimit', () => { valid = false; });
     parser.on('field', (field, value, info) => {
-      if (info.valueTruncated || !['courseId', 'title', 'body'].includes(field) || field in fields) valid = false;
+      if (info.valueTruncated || !['courseId', 'title', 'body', 'showAuthor'].includes(field) || field in fields) valid = false;
       else fields[field] = value;
     });
     parser.on('file', (field, stream, info) => {
@@ -171,7 +171,11 @@ notesRouter.post('/notes', requireAuth, (c, next) =>
       && n.courseId === courseId && n.title === title && n.body === body);
     if (existing) return jsonOk(c, visibleNote(existing, user.id));
   }
-  const note = { ...parsed.data, id, userId: user.id, createdAt: new Date().toISOString(), file };
+  const { showAuthor, ...content } = parsed.data;
+  const note = {
+    ...content, id, userId: user.id, createdAt: new Date().toISOString(), file,
+    author: showAuthor ? user.username : undefined,
+  };
   store.notes.unshift(note);
   recordAudit(c, user, 'note.create', 'note', note.id);
   return jsonOk(c, visibleNote(note, user.id), undefined, 201);
