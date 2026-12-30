@@ -7,7 +7,7 @@ import { pipeline } from 'node:stream/promises';
 import { z } from 'zod';
 import { legacyCourses, migrateCourseId, courses, courseSubjects, grades, HFI_ERROR_CODES, matchesCourse } from '@hfi/shared';
 import { type NoteRecord, store } from '../db/store.js';
-import { putNoteFile, readNoteFile, removeNoteFile } from '../db/note-files.js';
+import { AttachmentTooLarge, putNoteFile, readNoteFile, removeNoteFile } from '../db/note-files.js';
 import { saveStore } from '../db/persistence.js';
 import { type AuthContextVariables, jsonErr, jsonOk, recordAudit, requireAuth } from './middleware.js';
 
@@ -130,7 +130,8 @@ async function receiveFile(id: string, request: Request) {
       name = info.filename;
       write = putNoteFile(id, stream).catch(error => {
         if (!parser.destroyed) storageError = error;
-        parser.destroy(error);
+        if (stream.destroyed) parser.destroy(error);
+        else stream.resume();
         return 0;
       });
     });
@@ -139,6 +140,7 @@ async function receiveFile(id: string, request: Request) {
   const size = await write;
   if (valid && size) return { file: { name, size }, fields: { body: '', ...fields } };
   if (write) await removeNoteFile(id);
+  if (storageError instanceof AttachmentTooLarge) return storageError;
   if (storageError) throw storageError;
 }
 
@@ -149,6 +151,9 @@ notesRouter.post('/notes', requireAuth, (c, next) =>
   let fields: unknown;
   if (c.req.header('content-type')?.toLowerCase().startsWith('multipart/form-data')) {
     const upload = await receiveFile(id, c.req.raw);
+    if (upload instanceof AttachmentTooLarge) {
+      return jsonErr(c, 413, HFI_ERROR_CODES.VALIDATION_ERROR, '文件不能超过 50 MiB');
+    }
     if (!upload) {
       return jsonErr(c, 400, HFI_ERROR_CODES.VALIDATION_ERROR, '请选择一个支持的非空文件');
     }

@@ -26,6 +26,12 @@ export async function loadStore() {
       (id integer PRIMARY KEY, revision integer NOT NULL, payload text NOT NULL)`);
     await db.execute(sql`CREATE TABLE IF NOT EXISTS hfi_note_files
       (note_id uuid PRIMARY KEY, payload bytea NOT NULL)`);
+    // Transient encrypted parts can be discarded after a crash. Completed files
+    // are still committed to the logged hfi_note_files table in a single statement.
+    await db.execute(sql`CREATE UNLOGGED TABLE IF NOT EXISTS hfi_note_upload_parts
+      (note_id uuid NOT NULL, part integer NOT NULL, payload bytea NOT NULL,
+       created_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY (note_id, part))`);
+    await db.execute(sql`DELETE FROM hfi_note_upload_parts WHERE created_at < now() - interval '1 day'`);
     const row = (await db.execute(sql`SELECT revision, payload FROM hfi_console_state WHERE id=1`)).rows[0];
     let revision = Number(row?.revision ?? 0);
     payload = row?.payload as string | undefined;

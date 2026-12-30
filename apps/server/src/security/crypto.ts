@@ -19,14 +19,26 @@ export function encryptSecret(plaintext: string): string {
   return encryptBytes(Buffer.from(plaintext, 'utf8')).toString('base64');
 }
 
-export function encryptBytes(plaintext: Buffer, context?: string): Buffer {
+export function createByteEncryptor(context?: string) {
   const key = deriveKey();
   const iv = crypto.randomBytes(12);
   const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
   if (context) cipher.setAAD(Buffer.from(context));
-  const encrypted = Buffer.concat([cipher.update(plaintext), cipher.final()]);
-  const authTag = cipher.getAuthTag();
-  return Buffer.concat([Buffer.from([KEY_VERSION]), iv, authTag, encrypted]);
+  return {
+    update: (plaintext: Buffer) => cipher.update(plaintext),
+    finish() {
+      const tail = cipher.final();
+      const header = Buffer.concat([Buffer.from([KEY_VERSION]), iv, cipher.getAuthTag()]);
+      return { header, tail };
+    },
+  };
+}
+
+export function encryptBytes(plaintext: Buffer, context?: string): Buffer {
+  const cipher = createByteEncryptor(context);
+  const encrypted = cipher.update(plaintext);
+  const { header, tail } = cipher.finish();
+  return Buffer.concat([header, encrypted, tail]);
 }
 
 export function decryptSecret(encoded: string): string {

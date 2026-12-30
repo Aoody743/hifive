@@ -5,16 +5,83 @@ import { pipeline } from 'node:stream/promises';
 import { join } from 'node:path';
 import { sql } from 'drizzle-orm';
 import { env } from '../config/env.js';
-import { decryptBytes, encryptBytes } from '../security/crypto.js';
+import { createByteEncryptor, decryptBytes, encryptBytes } from '../security/crypto.js';
 import { getPostgresDb } from './index.js';
 
 // Attachments never enter the mutable console snapshot. Only server-issued note IDs address blobs.
 const directory = join(env.HFI_DATA_DIR, 'note-files');
-const legacyPostgres = env.NODE_ENV !== 'test' && env.STORAGE_DRIVER === 'postgres';
+const postgres = env.NODE_ENV !== 'test' && env.STORAGE_DRIVER === 'postgres';
 const magic = Buffer.from('HFI2');
 const chunkSize = 1024 * 1024;
+const maxUploadSize = 50 * 1024 * 1024;
+
+export class AttachmentTooLarge extends Error {}
+
+async function putPostgresFile(id: string, stream: Readable) {
+  const db = getPostgresDb()!;
+  const cipher = createByteEncryptor(`note:${id}`);
+  const chunk = Buffer.allocUnsafe(chunkSize);
+  let used = 0;
+  let size = 0;
+  let parts = 0;
+  const pending: Promise<void>[] = [];
+  let failure: Error | undefined;
+
+  // Allow two writes to overlap network round trips. Don't hold a connection
+  // or an open transaction while waiting for a slow client.
+  try {
+    // Let the multipart parser drain the request after a rejected upload.
+    for await (const part of stream.iterator({ destroyOnReturn: false })) {
+      if (failure) throw failure;
+      const bytes = Buffer.isBuffer(part) ? part : Buffer.from(part);
+      size += bytes.length;
+      if (size > maxUploadSize) throw new AttachmentTooLarge('Attachment exceeds 50 MiB');
+      for (let offset = 0; offset < bytes.length;) {
+        if (used === chunkSize) {
+          if (pending.length === 2) await pending.shift();
+          if (failure) throw failure;
+          const payload = cipher.update(chunk);
+          pending.push(db.execute(sql`INSERT INTO hfi_note_upload_parts (note_id, part, payload)
+            VALUES (${id}, ${parts++}, ${payload})`).then(() => {}, error => {
+            failure = error;
+          }));
+          used = 0;
+        }
+        const count = bytes.copy(chunk, used, offset);
+        used += count;
+        offset += count;
+      }
+    }
+    await Promise.all(pending);
+    if (failure) throw failure;
+    if (!size) return 0;
+
+    const last = cipher.update(chunk.subarray(0, used));
+    const { header, tail } = cipher.finish();
+    if (!parts) {
+      const payload = Buffer.concat([header, last, tail]);
+      await db.execute(sql`INSERT INTO hfi_note_files (note_id, payload) VALUES (${id}, ${payload})`);
+    } else {
+      // Keep the original authenticated envelope. Move all staged bytes atomically
+      // and refuse to publish a partial file if staging was lost during a restart.
+      const result = await db.execute(sql`WITH moved AS (
+          DELETE FROM hfi_note_upload_parts WHERE note_id = ${id} RETURNING part, payload
+        )
+        INSERT INTO hfi_note_files (note_id, payload)
+        SELECT ${id}, ${header}::bytea || string_agg(payload, ''::bytea ORDER BY part) || ${Buffer.concat([last, tail])}::bytea
+        FROM moved HAVING count(*) = ${parts} AND sum(octet_length(payload)) = ${size - used}`);
+      if (result.rowCount !== 1) throw new Error('Incomplete attachment');
+    }
+    return size;
+  } catch (error) {
+    await Promise.all(pending);
+    if (parts) await db.execute(sql`DELETE FROM hfi_note_upload_parts WHERE note_id = ${id}`);
+    throw error;
+  }
+}
 
 export async function putNoteFile(id: string, stream: Readable) {
+  if (postgres) return putPostgresFile(id, stream);
   let size = 0;
   async function* encrypted(source: AsyncIterable<Buffer>) {
     yield magic;
@@ -48,7 +115,7 @@ export async function readNoteFile(id: string, size: number) {
     if (error.code !== 'ENOENT') throw error;
   });
   if (!file) {
-    if (!legacyPostgres) return;
+    if (!postgres) return;
     const result = await getPostgresDb()!.execute(sql`SELECT payload FROM hfi_note_files WHERE note_id = ${id}`);
     const payload = result.rows[0]?.payload as Buffer | undefined;
     return payload && new Uint8Array(decryptBytes(payload, `note:${id}`));
@@ -85,7 +152,7 @@ export async function readNoteFile(id: string, size: number) {
 
 export async function removeNoteFile(id: string) {
   await rm(join(directory, `${id}.enc`), { force: true });
-  if (legacyPostgres) {
+  if (postgres) {
     await getPostgresDb()!.execute(sql`DELETE FROM hfi_note_files WHERE note_id = ${id}`);
   }
 }
