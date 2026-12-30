@@ -24,7 +24,7 @@ import { mathParts } from '@/lib/chatMath';
 import { useLanguage } from '@/lib/locale';
 import { MarkdownDownload, NoteEditor } from './ChatNoteFile';
 import { relayUpload } from '@/lib/relayUpload';
-import { authenticatedFetch } from '@/lib/api';
+import { attachmentResponse } from '@/lib/api';
 import { acceptedTextFiles, readTextAttachment } from '@/lib/chatAttachment';
 import './notes.css';
 
@@ -261,7 +261,7 @@ function NoteReader({ note, onAsk, onClose }: { note: StudyNote; onAsk: Ask; onC
     staleTime: 60_000,
     gcTime: 60_000,
     queryFn: async ({ signal }) => {
-      const response = await authenticatedFetch(`/api/v1/notes/${encodeURIComponent(note.id)}/file`, {
+      const response = await attachmentResponse(`/api/v1/notes/${encodeURIComponent(note.id)}/file`, {
         cache: 'no-store', signal,
       });
       if (!response.ok) throw new Error(text.downloadError);
@@ -271,7 +271,7 @@ function NoteReader({ note, onAsk, onClose }: { note: StudyNote; onAsk: Ask; onC
   const readable = note.file && acceptedTextFiles.split(',').some(ext => note.file!.name.toLowerCase().endsWith(ext));
   const read = useMutation({
     mutationFn: async () => {
-      const response = await authenticatedFetch(`/api/v1/notes/${encodeURIComponent(note.id)}/file`, { cache: 'no-store' });
+      const response = await attachmentResponse(`/api/v1/notes/${encodeURIComponent(note.id)}/file`, { cache: 'no-store' });
       if (!response.ok) throw new Error(text.downloadError);
       return readTextAttachment(new File([await response.blob()], note.file!.name));
     },

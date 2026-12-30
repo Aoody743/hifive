@@ -8,7 +8,7 @@ import { z } from 'zod';
 import { legacyCourses, migrateCourseId, courses, courseSubjects, grades, HFI_ERROR_CODES, matchesCourse } from '@hfi/shared';
 import { type NoteRecord, store } from '../db/store.js';
 import { AttachmentTooLarge, putNoteFile, readNoteFile, removeNoteFile } from '../db/note-files.js';
-import { issueTicket, acceptAttachment } from '../db/relay.js';
+import { issueTicket, acceptAttachment, delivery } from '../db/relay.js';
 import { saveStore } from '../db/persistence.js';
 import { type AuthContextVariables, jsonErr, jsonOk, recordAudit, requireAuth } from './middleware.js';
 
@@ -92,6 +92,11 @@ notesRouter.get('/notes/:id', requireAuth, c => {
 notesRouter.get('/notes/:id/file', requireAuth, async c => {
   const id = c.req.param('id');
   const note = store.notes.find(n => n.id === id);
+  const mode=c.req.query('delivery');
+  if(note?.file && (mode==='auto'||mode==='stream')){
+    const route=await delivery(note.id,note.file.size,mode==='auto');
+    if(route)return new Response(route.body,{headers:{'Content-Type':route.type,'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','X-Accel-Buffering':'no'}});
+  }
   const bytes = note?.file && await readNoteFile(note.id, note.file.size);
   if (!note?.file || !bytes) return jsonErr(c, 404, HFI_ERROR_CODES.VALIDATION_ERROR, '文件不存在');
   const name = encodeURIComponent(note.file.name).replace(/['()*]/g, c => '%' + c.charCodeAt(0).toString(16));
